@@ -21,9 +21,10 @@ those are handled and focuses on the app-store-specific mechanics.
    **Dibbs** — but that does not settle the bundle identifier, which is a
    separate, permanent choice.)
 2. **Run a build or submit one for you.** This Mac has no Apple Developer
-   account, no Xcode, and no registered EAS project. Every `eas` command
-   below is something *you* run, the first time, from a terminal — not
-   something already done.
+   account and no Xcode. The EAS project exists (`extra.eas.projectId` and
+   `owner` in `app.json`, created with `eas init`), but no build has been made.
+   Every `eas build` / `eas submit` command below is something *you* run from
+   a terminal, because it signs in to your Apple account.
 
 ---
 
@@ -76,10 +77,18 @@ releases. It does not publish anything publicly by itself; it just gets the
 build into Apple's system where it shows up in TestFlight and, later, can be
 submitted for App Store review.
 
-**Neither command has been run from this machine.** There is no EAS project
-connected to this repo yet — the very first `eas build` will prompt you to
-log into an Expo account and create one (it will ask to modify `eas.json`
-with a generated `extra.eas.projectId`; that's expected and safe to accept).
+**Neither command has been run from this machine.** The EAS project is
+already linked (`app.json`), so the first `eas build` only asks you to log in
+to Expo and then to Apple. Say yes when it offers to create the distribution
+certificate and provisioning profile.
+
+The `preview` and `production` profiles set the values that are baked into the
+app at build time: `EXPO_PUBLIC_RORK_API_BASE_URL=https://api.trydibbs.com`,
+`EXPO_PUBLIC_WEB_BASE_URL=https://trydibbs.com` and `EXPO_PUBLIC_DEV_LOGIN=0`.
+`.env` is git-ignored and never reaches the cloud builder, so these must live
+in `eas.json`. `app.json` also sets `ITSAppUsesNonExemptEncryption` to false in `infoPlist` (the
+app only uses standard HTTPS), which stops App Store Connect asking the export
+question on every upload.
 
 ---
 
@@ -113,33 +122,22 @@ through full App Store review.
 
 ---
 
-## 4. `eas.json` — what's already set up, and what you must fill in
+## 4. `eas.json` — your Apple IDs
 
-`eas.json` (repo root) has the three build profiles above, plus a `submit`
-section scaffolded for iOS with three placeholders that **must never be
-guessed** — they are yours and do not exist yet:
+`eas.json`'s `submit.production.ios` block is empty on purpose. `eas submit`
+(or `eas build --auto-submit`) asks for your Apple ID and lets you pick the
+team and the App Store Connect app, or creates the app record for you. An
+earlier version of this file held `REPLACE_ME_…` placeholders; they were
+removed because `eas submit` would have used them as real values.
 
-```json
-"submit": {
-  "production": {
-    "ios": {
-      "appleId": "REPLACE_ME_APPLE_ID_EMAIL",
-      "ascAppId": "REPLACE_ME_APP_STORE_CONNECT_APP_ID",
-      "appleTeamId": "REPLACE_ME_APPLE_TEAM_ID"
-    }
-  }
-}
-```
+After the first successful submit you may add the three values so it stops
+asking. None of them is a secret:
 
-| Placeholder | What it is | Where to find it |
+| Key | What it is | Where to find it |
 |---|---|---|
 | `appleId` | The email address of your Apple Developer account | The email you enrolled with in §1 |
-| `ascAppId` | App Store Connect's numeric ID for this specific app | Shown on the app's page in App Store Connect once you create the app record (§3, step 1) — labeled "Apple ID" there, confusingly (not the same as your personal Apple ID) |
+| `ascAppId` | App Store Connect's numeric ID for this app | The app's page in App Store Connect → App Information → "Apple ID" (not your personal Apple ID) |
 | `appleTeamId` | Your 10-character Developer Team ID | developer.apple.com/account → Membership |
-
-Until you fill these in, `eas submit` will simply prompt you for them
-interactively instead of failing silently — so this is a convenience to fill
-in later, not a hard blocker to get a build going.
 
 ---
 
@@ -178,8 +176,11 @@ throughout.
 > **Keywords** (100 characters, comma-separated, not shown to users):
 > `campus,secondhand,marketplace,student,resell,thrift,dorm,college,buy,sell`
 >
-> **Support URL:** `[FOUNDER TO CONFIRM — a real, working page or email
-> landing page; Apple checks this]`
+> **Support URL:** `https://trydibbs.com/support` (`app/support.tsx`; public,
+> no sign-in). It is only live once the web app is redeployed with that page;
+> open it in a browser before you paste it.
+>
+> **Privacy Policy URL:** `https://trydibbs.com/legal/privacy`
 >
 > **Marketing URL** (optional): `[FOUNDER TO CONFIRM — can be left blank]`
 
@@ -252,6 +253,26 @@ account and personal data tied to it, and this does anonymize the personal
 fields), but it is not a guarantee against a reviewer who reads closely; be
 ready to explain the distinction if asked.
 
+### 2.1 — A way for the reviewer to sign in
+
+Apple's reviewer must be able to use the whole app. Dibbs signs in with an
+emailed code, which a reviewer cannot receive, so the server has an **App
+Review sign-in** (`backend/auth/app-review.ts`, off by default):
+
+1. On Render (`dibbs-api` → Environment) set `APP_REVIEW_EMAIL` to an address
+   nobody else uses (for example an `appreview@` address on your own domain)
+   and `APP_REVIEW_CODE` to six digits you choose. Do not use a staff or
+   moderator account; the server refuses those.
+2. In App Store Connect → your app version → **App Review Information**, tick
+   "Sign-in required" and enter the email as the user name and the six digits
+   as the password. In Notes write: "Enter the email, tap continue, then type
+   the six-digit code. No email is sent for this account."
+3. Sign in once yourself with that pair on TestFlight and add a listing, so
+   the reviewer does not land in an empty account.
+4. **Remove both variables after approval.** While they are set, that one
+   account has a fixed six-digit password (five wrong tries lock it for an
+   hour). Set them again for each later review.
+
 ### 1.2 — User-generated content
 
 Apps with UGC and person-to-person interaction need a way to report
@@ -304,8 +325,11 @@ checking for.
       Store submission" section resolved: hosted privacy policy URL, App
       Privacy questionnaire (§6 above is your starting draft), age rating,
       support contact.
-- [ ] `eas.json`'s `submit.production.ios` placeholders filled in with your
-      real `appleId`, `ascAppId`, `appleTeamId` (§4).
+- [ ] `APP_REVIEW_EMAIL` and `APP_REVIEW_CODE` set on the server and entered
+      in App Store Connect's App Review Information (§7, 2.1).
+- [ ] `https://trydibbs.com/support` and `/legal/privacy` open in a browser.
+- [ ] The build was made from a clean, committed checkout. `eas build` uploads
+      what is on disk, including uncommitted work.
 - [ ] `assets/icon.png` still 1024×1024 with no alpha channel if it's ever
       regenerated (verified as of this writing — see the report that
       accompanied this document).

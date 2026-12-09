@@ -29,6 +29,7 @@ import type { Db } from '../../db/client';
 import { campuses, emailCodes, phoneCodes, sessions, users, type User } from '../../db/schema';
 import { postingFields } from '../../auth/posting-access';
 import { codesMatch, hasActivity, hashPhoneCode, newPhoneCode, retireEmptyAccount } from '../../auth/accounts';
+import { checkReviewCode, reviewAccountMayNotBe } from '../../auth/app-review';
 import { normalizePhone, PhoneFormatError } from '../../sms/phone';
 import { resolveSmsMode, smsProvider } from '../../sms/provider';
 import { codeEmail, emailProvider, resolveEmailMode } from '../../email/provider';
@@ -231,6 +232,14 @@ export const authRouter = router({
     .mutation(async ({ ctx, input }) => {
       // Any email can sign in; the cooldown and hourly cap apply to all of them.
       const email = input.email.trim().toLowerCase();
+      // The App Review account uses a fixed code: nothing is issued or sent.
+      if (env.appReview?.email === email) {
+        return {
+          ok: true as const,
+          simulated: false,
+          resendAfterSeconds: EMAIL_RESEND_COOLDOWN_MS / 1000,
+        };
+      }
       return sendEmailCode(ctx.db, email, 'sign_in');
     }),
 
@@ -261,34 +270,67 @@ export const authRouter = router({
     .mutation(async ({ ctx, input }) => {
       const email = input.email.trim().toLowerCase();
 
-      const [record] = await ctx.db
-        .select()
-        .from(emailCodes)
-        .where(
-          and(
-            eq(emailCodes.email, email),
-            eq(emailCodes.code, input.code),
-            isNull(emailCodes.consumedAt),
-            gt(emailCodes.expiresAt, new Date()),
-          ),
-        )
-        .orderBy(desc(emailCodes.expiresAt))
-        .limit(1);
+      // App Review account: a fixed code from the server's settings stands in
+      // for the emailed one (backend/auth/app-review.ts). Emailed codes are
+      // never accepted for this address, and this address never proves an inbox.
+      const review = env.appReview;
+      const isReviewSignIn = review !== null && review.email === email;
 
-      if (!record) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'That code is wrong or has expired. Request a new one.',
-        });
+      if (isReviewSignIn) {
+        const [existing] = await ctx.db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+        const refused = reviewAccountMayNotBe(
+          { id: existing?.id ?? null, email },
+          {
+            moderatorUserIds: env.moderatorUserIds,
+            staffUserIds: env.dibbsStaffUserIds,
+            staffEmails: env.dibbsStaffEmails,
+          },
+        );
+        if (refused) {
+          console.error(`[auth] App Review sign-in refused: ${refused}.`);
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'This account cannot sign in this way.' });
+        }
+        const result = checkReviewCode(input.code, review.code);
+        if (result === 'locked') {
+          throw new TRPCError({ code: 'TOO_MANY_REQUESTS', message: 'Too many wrong codes. Try again in an hour.' });
+        }
+        if (result === 'wrong') {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'That code is wrong or has expired. Request a new one.',
+          });
+        }
+      } else {
+        const [record] = await ctx.db
+          .select()
+          .from(emailCodes)
+          .where(
+            and(
+              eq(emailCodes.email, email),
+              eq(emailCodes.code, input.code),
+              isNull(emailCodes.consumedAt),
+              gt(emailCodes.expiresAt, new Date()),
+            ),
+          )
+          .orderBy(desc(emailCodes.expiresAt))
+          .limit(1);
+
+        if (!record) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'That code is wrong or has expired. Request a new one.',
+          });
+        }
+        await ctx.db
+          .update(emailCodes)
+          .set({ consumedAt: new Date() })
+          .where(eq(emailCodes.id, record.id));
       }
-      await ctx.db
-        .update(emailCodes)
-        .set({ consumedAt: new Date() })
-        .where(eq(emailCodes.id, record.id));
 
       // A campus-domain email verifies campus membership; any other email
       // signs in but leaves the account NOT campus-verified (default campus).
-      const campusMatch = await resolveCampus(ctx.db, email);
+      // The App Review address never counts: its inbox was not proven.
+      const campusMatch = isReviewSignIn ? null : await resolveCampus(ctx.db, email);
 
       let [user] = await ctx.db.select().from(users).where(eq(users.email, email)).limit(1);
       // Lets the client send a brand-new account to profile setup and a
