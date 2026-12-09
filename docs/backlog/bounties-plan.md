@@ -94,17 +94,19 @@ Owner: "make this a full new section, there should be a buy or 'call dibbs' tab
 and a 'bounties' tab."
 
 - Owner confirmed the same day: **two separate bottom tabs**, not one entry with
-  tabs inside. The bottom bar becomes Browse, Sell, Call Dibbs, Bounties,
-  Community, Profile (six). This changes the earlier "four tabs" rule; record it
-  in `docs/PROJECT-DIRECTIVES.md` when the branch merges.
+  tabs inside, and **five tabs in total**. The bottom bar becomes Browse, Sell,
+  Call Dibbs, Bounties, Community. **Profile leaves the bar** and becomes an
+  account icon in the top corner of every tab screen (owner's choice); the
+  Profile screen and its links keep working. This changes the earlier "four
+  tabs" rule; record it in `docs/PROJECT-DIRECTIVES.md` when the branch merges.
 - The two tabs:
   - **Bounties**: the searchable price list described under Screens.
   - **Call Dibbs**: the old "Get a Dibbs offer". One short explanation, a main
     button that opens the existing request form (`/dibbs-offer/new`), and the
     seller's own open requests underneath (`dibbsOffer.mine`).
-- Six entries is tight on a 375 pt iPhone. The build checks that every label is
-  readable at that width and reports with a screenshot; if they do not fit, the
-  fallback to propose (not apply) is shorter labels or icon-only for some tabs.
+- Any badge that sat on the Profile tab (unread, inbox) moves to the corner icon.
+- Preview while the branch is unmerged: backend on port 3100 and Expo web on
+  port 8090 from the build worktree (3000 and 8081 belong to other work).
 - Name: "Call Dibbs" rather than "Buy", because Browse is already where
   students buy from each other and "Buy" there would read the wrong way round.
   Easy to change; it is one label.
