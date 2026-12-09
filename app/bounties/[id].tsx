@@ -1,6 +1,6 @@
 /**
  * One bounty (route `/bounties/[id]`): the price, what Dibbs accepts, how it
- * works, and "I have this" to book a meetup during staff hours.
+ * works, and "I have this", which opens the three booking steps (ClaimFlow).
  */
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -15,6 +15,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { DemoBadge } from '@/components/DemoBadge';
 import { CampusEmailVerify } from '@/components/auth/CampusEmailVerify';
 import { ClaimFlow } from '@/components/bounties/ClaimFlow';
+import { NoHours } from '@/components/bounties/NoHours';
 import { DEMO_NOTE, HOW_IT_WORKS, NO_HOURS, PAYMENT_RULE, PRICE_RULE } from '@/components/bounties/copy';
 import { CATEGORY_LABELS, CONDITION_LABELS } from '@/constants/campus';
 import { colors, radius, space } from '@/constants/theme';
@@ -81,8 +82,10 @@ export default function BountyScreen() {
     action = <Skeleton height={52} />;
   } else if (!slots.data) {
     action = <ErrorState message={slots.error.message} onRetry={() => slots.refetch()} />;
+  } else if (!booking && slots.data.spots.length === 0) {
+    action = <NoHours text={NO_HOURS} />;
   } else if (!booking && slots.data.slots.length === 0) {
-    action = <Notice text={NO_HOURS} />;
+    action = <NoHours text="Every meetup time is taken right now." />;
   } else if (!booking || !user) {
     action = <Button title="I have this" size="lg" onPress={openBooking} />;
   } else if (user.postingStatus === 'blocked') {
@@ -96,21 +99,23 @@ export default function BountyScreen() {
           onDone={() => undefined}
           onSkip={() => setBooking(false)}
           skipLabel="Not now"
-          doneLabel="Pick a time"
+          doneLabel="Continue"
         />
       </View>
     );
   } else {
-    action = (
-      <ClaimFlow
-        bounty={b}
-        open={slots.data}
-        onCancel={() => setBooking(false)}
-        onBooked={(claimId) => {
-          setBooking(false);
-          router.push({ pathname: '/bounties/claims/[id]', params: { id: claimId } });
-        }}
-      />
+    return (
+      <>
+        <Stack.Screen options={{ title: 'Book a meetup' }} />
+        <ClaimFlow
+          bounty={b}
+          onCancel={() => setBooking(false)}
+          onBooked={(claimId) => {
+            setBooking(false);
+            router.push({ pathname: '/bounties/claims/[id]', params: { id: claimId } });
+          }}
+        />
+      </>
     );
   }
 
