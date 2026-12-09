@@ -36,6 +36,13 @@ export function LegalSection() {
         style={styles.button}
         accessibilityLabel="View Privacy Policy"
       />
+      <Button
+        title="Support"
+        variant="secondary"
+        onPress={() => router.push('/support')}
+        style={styles.button}
+        accessibilityLabel="Get help and contact support"
+      />
     </View>
   );
 }

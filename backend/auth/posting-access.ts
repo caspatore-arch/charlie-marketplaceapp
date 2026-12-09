@@ -12,6 +12,9 @@
  *    is only ever stored after a sign-in or link code proves the inbox, so a
  *    non-null email is a verified email. This is NOT campus, student or
  *    identity verification; copy must never call it "Campus email verified".
+ *    One exception: the App Review account (backend/auth/app-review.ts)
+ *    signs in with a fixed code, so its email is unproven. It may post, it is
+ *    never campus-verified and it can never be staff or a moderator.
  *  - otherwise (a phone-only account) → needs a verified campus email.
  */
 import type { User } from '../db/schema';

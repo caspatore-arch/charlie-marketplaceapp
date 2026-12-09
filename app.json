@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.aspatore.dibbs",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Choose photos of the item you are listing.",
-        "NSCameraUsageDescription": "Take photos of the item you are listing."
+        "NSCameraUsageDescription": "Take photos of the item you are listing.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -37,9 +38,15 @@
       "expo-notifications"
     ],
     "scheme": "dibbs",
-    "newArchEnabled": true,
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "239d938f-cc1b-42d2-bc90-7a02c82cadfc"
+      }
+    },
+    "owner": "cbossmaxs-team"
   }
 }

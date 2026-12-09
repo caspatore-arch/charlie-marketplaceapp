@@ -77,6 +77,19 @@ export const env = {
       .map((d) => d.trim().toLowerCase())
       .filter(Boolean);
   },
+  /**
+   * App Review sign-in (backend/auth/app-review.ts): one account that signs in
+   * with a fixed code so Apple's reviewer can get in. Null (off) unless
+   * APP_REVIEW_EMAIL is an email address and APP_REVIEW_CODE is exactly six
+   * digits. Unset both once review is done.
+   */
+  get appReview(): { email: string; code: string } | null {
+    const email = (process.env.APP_REVIEW_EMAIL ?? '').trim().toLowerCase();
+    const code = (process.env.APP_REVIEW_CODE ?? '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+    if (!/^\d{6}$/.test(code)) return null;
+    return { email, code };
+  },
   /** User ids granted basic moderation access (report review). */
   get moderatorUserIds(): string[] {
     return (process.env.MODERATOR_USER_IDS ?? '')
