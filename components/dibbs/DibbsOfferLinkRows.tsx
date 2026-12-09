@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { colors, minTouchHeight, radius, space } from '@/constants/theme';
 import { trpc } from '@/lib/trpc';
 
-function LinkRow({
+export function LinkRow({
   icon,
   title,
   subtitle,

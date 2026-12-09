@@ -87,6 +87,11 @@ export default function RootLayout() {
                     MVP opens in a tab labelled "index". */}
                 <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Dibbs' }} />
                 <Stack.Screen name="listing/[id]" options={{ title: 'Listing' }} />
+                <Stack.Screen name="bounties/index" options={{ title: 'Bounties' }} />
+                <Stack.Screen name="bounties/[id]" options={{ title: 'Bounty' }} />
+                <Stack.Screen name="bounties/claims/index" options={{ title: 'My bounties' }} />
+                <Stack.Screen name="bounties/claims/[id]" options={{ title: 'Your booking' }} />
+                <Stack.Screen name="staff/bounties/index" options={{ title: 'Bounties (staff)' }} />
                 <Stack.Screen name="dibbs-offer/index" options={{ title: 'Dibbs offer requests' }} />
                 <Stack.Screen
                   name="dibbs-offer/new"

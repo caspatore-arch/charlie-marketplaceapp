@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { FeedListingCard } from '@/components/browse/FeedListingCard';
 import { EmptyFeedSell } from '@/components/browse/EmptyFeedSell';
+import { BountiesBrowseCard } from '@/components/bounties/BountiesBrowseCard';
 import { FilterBar, type BrowseSort, type CategoryFilter } from '@/components/browse/FilterBar';
 import { SearchBar } from '@/components/browse/SearchBar';
 import { PriceFilterSheet } from '@/components/browse/PriceFilterSheet';
@@ -343,6 +344,7 @@ export default function BrowseScreen() {
           ? "The Archive: listings past their 24 hours. They're still here: pick a time and place, and the seller accepts or declines."
           : "Buy and sell the same day. Get cash for things you don't use, or buy something at a college discount."}
       </Text>
+      {archived ? null : <BountiesBrowseCard />}
       {feedQuery.isError && items.length > 0 ? <RefetchBanner onRetry={() => feedQuery.refetch()} /> : null}
     </View>
   );

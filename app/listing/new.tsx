@@ -22,7 +22,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
-import { ChevronRight, Layers, Send, Tag } from 'lucide-react-native';
+import { ChevronRight, CircleDollarSign, Layers, Send, Tag } from 'lucide-react-native';
 import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
 import { CampusEmailVerify } from '@/components/auth/CampusEmailVerify';
@@ -257,6 +257,22 @@ export default function NewListingScreen() {
             <Text variant="bodySm" color="inkMuted">
               List it for everyone and also get a private Dibbs estimate. Once a meetup is confirmed either way, the
               other goes on hold, since it&apos;s the same item.
+            </Text>
+          </View>
+          <ChevronRight size={20} color={colors.inkFaint} />
+        </Card>
+        <Card
+          onPress={() => router.replace('/bounties')}
+          style={styles.choiceCard}
+          accessibilityLabel="Sell to a bounty. See the prices Dibbs will pay for specific items, then book a time to meet."
+        >
+          <View style={styles.choiceIcon}>
+            <CircleDollarSign size={22} color={colors.accentInk} />
+          </View>
+          <View style={styles.choiceText}>
+            <Text variant="heading">Sell to a bounty</Text>
+            <Text variant="bodySm" color="inkMuted">
+              See the prices Dibbs will pay for specific items. If you have one, book a time to meet our team.
             </Text>
           </View>
           <ChevronRight size={20} color={colors.inkFaint} />
