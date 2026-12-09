@@ -10,6 +10,7 @@ import {
   bids,
   blocks,
   campuses,
+  bountyClaims,
   dibbsOfferRequests,
   follows,
   listingPhotos,
@@ -141,7 +142,21 @@ export async function slotConflicts(
       ),
     );
   const dibbsBusy = dibbsRows.filter((r) => r.id !== args.excludeDibbsRequestId).map((r) => r.sellerId);
-  const busy = (uid: string) => others.some((r) => r.sellerId === uid || r.buyerId === uid) || dibbsBusy.includes(uid);
+  // So does a booked bounty meetup.
+  const bountyBusy = (
+    await db
+      .select({ sellerId: bountyClaims.sellerId })
+      .from(bountyClaims)
+      .where(
+        and(
+          inArray(bountyClaims.sellerId, [args.sellerId, args.buyerId]),
+          eq(bountyClaims.status, 'booked'),
+          sql`${bountyClaims.meetupStartsAt} > ${lo.toISOString()} and ${bountyClaims.meetupStartsAt} < ${hi.toISOString()}`,
+        ),
+      )
+  ).map((r) => r.sellerId);
+  const busy = (uid: string) =>
+    others.some((r) => r.sellerId === uid || r.buyerId === uid) || dibbsBusy.includes(uid) || bountyBusy.includes(uid);
   return { seller: busy(args.sellerId), buyer: busy(args.buyerId) };
 }
 

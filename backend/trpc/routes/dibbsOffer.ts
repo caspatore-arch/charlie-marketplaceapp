@@ -64,7 +64,7 @@ import { campusVerifiedProcedure, protectedProcedure, router } from '../trpc';
 /* ------------------------------------------------------------ procedures */
 
 /** Signed-in account listed in DIBBS_STAFF_USER_IDS or DIBBS_STAFF_EMAILS. */
-const staffProcedure = protectedProcedure.use(({ ctx, next }) => {
+export const staffProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (!isDibbsStaff(ctx.user)) {
     throw new TRPCError({ code: 'FORBIDDEN', message: 'Dibbs staff access required.' });
   }

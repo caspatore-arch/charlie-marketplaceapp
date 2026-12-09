@@ -1,6 +1,7 @@
 import { router } from './trpc';
 import { authRouter } from './routes/auth';
 import { bidRouter } from './routes/bid';
+import { bountyRouter, bountyStaffRouter } from './routes/bounty';
 import { campusRouter } from './routes/campus';
 import { communityRouter } from './routes/community';
 import { conversationRouter } from './routes/conversation';
@@ -30,6 +31,8 @@ export const appRouter = router({
   notification: notificationRouter,
   dibbsOffer: dibbsOfferRouter,
   dibbsStaff: dibbsStaffRouter,
+  bounty: bountyRouter,
+  bountyStaff: bountyStaffRouter,
 });
 
 export type AppRouter = typeof appRouter;

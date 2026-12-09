@@ -10,6 +10,7 @@ import {
   emailCodes,
   communityPosts,
   dibbsOfferRequests,
+  bountyClaims,
   follows,
   listings,
   offers,
@@ -627,6 +628,18 @@ export const userRouter = router({
           )
           .limit(1);
         if (openDibbsMeetup) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: 'Finish or cancel your meetup with Dibbs before closing your account.',
+          });
+        }
+
+        const [openBountyMeetup] = await tx
+          .select({ id: bountyClaims.id })
+          .from(bountyClaims)
+          .where(and(eq(bountyClaims.sellerId, userId), eq(bountyClaims.status, 'booked')))
+          .limit(1);
+        if (openBountyMeetup) {
           throw new TRPCError({
             code: 'CONFLICT',
             message: 'Finish or cancel your meetup with Dibbs before closing your account.',
