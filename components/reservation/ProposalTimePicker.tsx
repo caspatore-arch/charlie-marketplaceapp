@@ -21,6 +21,8 @@ export interface ProposalTimePickerProps {
   timeZone?: string;
   selectedIso?: string | null;
   onSelect: (iso: string) => void;
+  /** The "Your pick: 3:00 to 3:15" line. Off when the pick isn't a 15-minute meetup (staff hours). */
+  showPick?: boolean;
 }
 
 interface Day {
@@ -31,7 +33,7 @@ interface Day {
   starts: Date[];
 }
 
-export function ProposalTimePicker({ starts, timeZone, selectedIso, onSelect }: ProposalTimePickerProps) {
+export function ProposalTimePicker({ starts, timeZone, selectedIso, onSelect, showPick = true }: ProposalTimePickerProps) {
   const days = useMemo(() => {
     const map = new Map<string, Day>();
     for (const d of starts) {
@@ -89,7 +91,7 @@ export function ProposalTimePicker({ starts, timeZone, selectedIso, onSelect }: 
 
       <TimeSlotPicker slots={slots} timeZone={timeZone} selectedIso={selectedIso} onSelect={onSelect} />
 
-      {selectedIso ? (
+      {showPick && selectedIso ? (
         <View style={styles.picked} accessibilityLiveRegion="polite">
           <Text variant="label" weight="600">
             {`Your pick: ${exactMeetupTime(selectedIso, timeZone)}${zone ? ` ${zone}` : ''}`}
