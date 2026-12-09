@@ -1266,3 +1266,157 @@ export type DibbsOfferRequest = typeof dibbsOfferRequests.$inferSelect;
 export type DibbsOfferStatus = DibbsOfferRequest['status'];
 export type DibbsOfferMedia = typeof dibbsOfferMedia.$inferSelect;
 export type DibbsOfferEvent = typeof dibbsOfferEvents.$inferSelect;
+
+/* -------------------------------------------------------------- Bounties */
+
+/**
+ * A bounty is a price Dibbs itself will pay for a specific item: the reverse of
+ * a "Dibbs offer request" (Dibbs names the price first, the student says yes).
+ * The price holds if the item matches the description when staff check it, and
+ * the student is paid in person, outside the app. Rules: docs/CONTRACT.md
+ * "Bounties".
+ */
+export const bountyStatusEnum = pgEnum('bounty_status', ['active', 'paused', 'retired']);
+
+export const bountyClaimStatusEnum = pgEnum('bounty_claim_status', [
+  'booked', // a time and place with staff are held
+  'completed', // staff took the item and recorded paying the seller
+  'cancelled_by_seller',
+  'cancelled_by_staff',
+  'no_show',
+  'declined_at_inspection', // staff saw the item and it didn't match
+]);
+
+export const bounties = pgTable(
+  'bounties',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    campusId: uuid('campus_id')
+      .notNull()
+      .references(() => campuses.id),
+    /** Stable per-campus key the catalog import upserts on. */
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    category: categoryEnum('category').notNull(),
+    description: text('description').notNull(),
+    /** "What we accept": what staff check at the meetup. */
+    accepts: text('accepts').notNull(),
+    minCondition: conditionEnum('min_condition').notNull(),
+    priceCents: integer('price_cents').notNull(),
+    imageUrl: text('image_url'),
+    /** Optional "we want N of these". Booked and completed claims count. */
+    quantityWanted: integer('quantity_wanted'),
+    status: bountyStatusEnum('status').notNull().default('active'),
+    isDemo: boolean('is_demo').notNull().default(false),
+    createdById: uuid('created_by_id').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('bounties_campus_slug_uq').on(t.campusId, t.slug),
+    index('bounties_campus_status_idx').on(t.campusId, t.status),
+    check('bounties_price_positive', sql`${t.priceCents} > 0`),
+    check('bounties_quantity_positive', sql`${t.quantityWanted} is null or ${t.quantityWanted} > 0`),
+  ],
+);
+
+/** Hours a staff member will be at a meetup spot. Bookable times are the 15-minute slots inside. */
+export const staffShifts = pgTable(
+  'staff_shifts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    campusId: uuid('campus_id')
+      .notNull()
+      .references(() => campuses.id),
+    staffId: uuid('staff_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    spotId: uuid('spot_id')
+      .notNull()
+      .references(() => meetupSpots.id),
+    startsAt: ts('starts_at').notNull(),
+    endsAt: ts('ends_at').notNull(),
+    /** Soft delete: past claims keep pointing at the shift they happened in. */
+    removedAt: ts('removed_at'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    index('staff_shifts_campus_idx').on(t.campusId, t.endsAt),
+    check('staff_shifts_ends_after_start', sql`${t.endsAt} > ${t.startsAt}`),
+  ],
+);
+
+export const bountyClaims = pgTable(
+  'bounty_claims',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    bountyId: uuid('bounty_id')
+      .notNull()
+      .references(() => bounties.id),
+    sellerId: uuid('seller_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    campusId: uuid('campus_id')
+      .notNull()
+      .references(() => campuses.id),
+    /** Copied from the bounty when claimed; a later price change never alters it. */
+    priceCents: integer('price_cents').notNull(),
+    /** The seller's own description of the item's condition. */
+    condition: conditionEnum('condition').notNull(),
+    note: text('note'),
+    shiftId: uuid('shift_id')
+      .notNull()
+      .references(() => staffShifts.id),
+    spotId: uuid('spot_id')
+      .notNull()
+      .references(() => meetupSpots.id),
+    meetupStartsAt: ts('meetup_starts_at').notNull(),
+    status: bountyClaimStatusEnum('status').notNull().default('booked'),
+    /** Set by staff after paying the seller in person; the app moves no money. */
+    paidRecordedAt: ts('paid_recorded_at'),
+    paidRecordedBy: uuid('paid_recorded_by').references(() => users.id, { onDelete: 'set null' }),
+    /** Optimistic-concurrency counter, like dibbs_offer_requests.version. */
+    version: integer('version').notNull().default(1),
+    createdAt: ts('created_at').notNull().defaultNow(),
+    updatedAt: ts('updated_at').notNull().defaultNow(),
+  },
+  (t) => [
+    // Database-level double-booking guards. Only 'booked' rows are indexed, so
+    // cancelling or finishing a claim frees both without any cleanup.
+    uniqueIndex('bounty_claims_slot_uq')
+      .on(t.shiftId, t.meetupStartsAt)
+      .where(sql`${t.status} = 'booked'`),
+    uniqueIndex('bounty_claims_open_per_seller_uq')
+      .on(t.bountyId, t.sellerId)
+      .where(sql`${t.status} = 'booked'`),
+    index('bounty_claims_seller_idx').on(t.sellerId, t.createdAt),
+    index('bounty_claims_status_idx').on(t.campusId, t.status, t.meetupStartsAt),
+    index('bounty_claims_bounty_idx').on(t.bountyId, t.status),
+    check('bounty_claims_price_positive', sql`${t.priceCents} > 0`),
+  ],
+);
+
+/** Append-only audit trail: who did what to a claim. Everything here is visible to the seller. */
+export const bountyClaimEvents = pgTable(
+  'bounty_claim_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    claimId: uuid('claim_id')
+      .notNull()
+      .references(() => bountyClaims.id, { onDelete: 'cascade' }),
+    actorKind: text('actor_kind').notNull(), // 'seller' | 'staff'
+    actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+    kind: text('kind').notNull(),
+    fromStatus: text('from_status'),
+    toStatus: text('to_status').notNull(),
+    message: text('message'),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('bounty_claim_events_claim_idx').on(t.claimId, t.createdAt)],
+);
+
+export type Bounty = typeof bounties.$inferSelect;
+export type BountyStatus = Bounty['status'];
+export type StaffShift = typeof staffShifts.$inferSelect;
+export type BountyClaim = typeof bountyClaims.$inferSelect;
+export type BountyClaimStatus = BountyClaim['status'];
