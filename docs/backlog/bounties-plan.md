@@ -84,8 +84,62 @@ no-show claim frees its slot.
   With no staff hours posted it says so plainly and promises nothing.
 - `app/bounties/claims/[id].tsx`: time, place, status, cancel.
 - `app/staff/bounties/`: three sections behind `StaffGate`: Claims, Bounties, Hours.
-- Entry points: Browse card, Sell chooser card in `app/listing/new.tsx`, Profile row.
+- Entry points: Browse card, Sell chooser card in `app/listing/new.tsx`, Profile
+  row (details under "Bounties replaces Get a Dibbs offer" below).
 - Follow `DESIGN.md` and `constants/theme.ts`; rough but consistent.
+
+### A full section with two tabs (owner decision, 2026-12-09; overrides anything below that disagrees)
+
+Owner: "make this a full new section, there should be a buy or 'call dibbs' tab
+and a 'bounties' tab."
+
+- Owner confirmed the same day: **two separate bottom tabs**, not one entry with
+  tabs inside. The bottom bar becomes Browse, Sell, Call Dibbs, Bounties,
+  Community, Profile (six). This changes the earlier "four tabs" rule; record it
+  in `docs/PROJECT-DIRECTIVES.md` when the branch merges.
+- The two tabs:
+  - **Bounties**: the searchable price list described under Screens.
+  - **Call Dibbs**: the old "Get a Dibbs offer". One short explanation, a main
+    button that opens the existing request form (`/dibbs-offer/new`), and the
+    seller's own open requests underneath (`dibbsOffer.mine`).
+- Six entries is tight on a 375 pt iPhone. The build checks that every label is
+  readable at that width and reports with a screenshot; if they do not fit, the
+  fallback to propose (not apply) is shorter labels or icon-only for some tabs.
+- Name: "Call Dibbs" rather than "Buy", because Browse is already where
+  students buy from each other and "Buy" there would read the wrong way round.
+  Easy to change; it is one label.
+- "Get a Dibbs offer" wording becomes "Call Dibbs" in every screen this build
+  touches. The request form and request page keep working as they are.
+- The pinned "Don't see your item?" card on the bounties list stays, but now
+  jumps to the Call Dibbs tab instead of opening the form directly.
+- Sell chooser: the "Get a Dibbs offer" card becomes "Call Dibbs" and opens
+  the Call Dibbs tab.
+
+### Bounties replaces "Get a Dibbs offer" (owner decision, 2026-12-09)
+
+Bounties is the one front door for "Dibbs buys from you". The custom-offer
+request is no longer its own feature in the app; it shows up as one bounty.
+
+- A pinned card at the top of the bounties list, and at the bottom of an empty
+  search: "Don't see your item? Ask Dibbs for an offer." It opens the existing
+  request form (`/dibbs-offer/new`). It is a built-in card, not a row in the
+  `bounties` table, because it has no fixed price.
+- Sell chooser in `app/listing/new.tsx`: the "Get a Dibbs offer" card becomes
+  "Bounties" (so there are still three choices, not four). "Do both" and the
+  "Also get a Dibbs offer" checkbox are left alone for now; see open questions.
+- Browse: the "Get a Dibbs offer" call to action and the empty-feed prompt point
+  to Bounties instead.
+- Profile: one "My bounties" row replaces the Dibbs offer row. Its page lists
+  bounty claims and custom-offer requests together; a request still opens the
+  existing `/dibbs-offer/[id]` page.
+- Staff: `/staff/bounties` gets a fourth section, "Custom offers", that links to
+  the existing queue at `/staff/dibbs-offers`.
+- Nothing is deleted on the server. `dibbsOffer.*`, its tables, emails and
+  `test:dibbs-offers` stay as they are: the API is live, open requests must keep
+  working, and older app builds still call it.
+- Not changed here: `app/welcome.tsx` (its "Get a Dibbs offer" section carries
+  another session's uncommitted edits). It gets the same wording change once
+  that work lands.
 
 ### Catalog loading, built now so phases 2 and 3 are data work
 
@@ -139,6 +193,8 @@ suggested prices; the owner approves; `bounties:import` adds them.
 3. Who works the shifts at launch, and at which spots?
 4. Should a bounty disappear when the wanted quantity is reached, or show "filled"?
 5. Is a no-show limit needed (for example, two no-shows pauses bounty claims)?
+6. Should "Do both" (list publicly and also ask Dibbs for an offer) stay on the
+   Sell screen now that offers live inside Bounties, or go?
 
 ## Merge notes
 
