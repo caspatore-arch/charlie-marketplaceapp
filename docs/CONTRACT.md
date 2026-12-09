@@ -642,3 +642,37 @@ Dibbs itself buys items from students. Offers are made by people, never by autom
 **Account closure** is refused while a Dibbs meetup is confirmed or a final offer is open or accepted; other open requests become `withdrawn`.
 
 **Undecided (owner):** eligible categories (none enforced), staffed hours (none shown or promised), payout method (none integrated), estimate validity (48-hour placeholder: `DIBBS_ESTIMATE_VALID_MS`), and the team inbox address.
+
+## Bounties (phase 1, December 9, 2026)
+
+A public list of prices Dibbs itself will pay for specific items. A student who has the item agrees to the posted price, picks a place and time when Dibbs staff are there, and meets them. Unrelated to `offer.*` (buyer price offers) and separate from Dibbs offer requests (no estimate, no negotiation). Migration `0022_bounties` (additive: four new tables, two enums; no existing table changes). Code: `backend/trpc/routes/bounty.ts`, `backend/dibbs/bounty-rules.ts`, `backend/dibbs/catalog.ts`. Plan: `docs/backlog/bounties-plan.md`. Tested by `npm run test:bounties`.
+
+**Money.** No payment provider, payout provider or simulated payment. Staff pay in person, outside the app, then record it. The app says the price is paid if the item matches the description when staff check it, and promises nothing when no staff hours are posted.
+
+**Tables.**
+- `bounties`: campusId, slug (unique per campus), title, category, description, accepts, minCondition, priceCents (> 0), imageUrl?, quantityWanted? (null = no limit), status (`active`|`paused`|`retired`), isDemo, createdById?.
+- `staff_shifts`: campusId, staffId, spotId, startsAt, endsAt, removedAt? (soft delete, so old claims keep their shift).
+- `bounty_claims`: bountyId, sellerId, campusId, priceCents (copied at claim time), condition, note?, shiftId, spotId, meetupStartsAt, status, paidRecordedAt?, paidRecordedBy?, version. Partial unique indexes, both `where status = 'booked'`: (shiftId, meetupStartsAt) and (bountyId, sellerId).
+- `bounty_claim_events`: append-only; claimId, actorKind (`seller`|`staff`), actorId, kind, fromStatus?, toStatus?, message?.
+
+**Claim states.** `booked` → (seller) `cancelled_by_seller`; (staff) `completed` (took the item and paid) | `declined_at_inspection` (reason required, shown to the seller) | `no_show` | `cancelled_by_staff` (reason required). All but `booked` are final. Any exit from `booked` frees the time. `booked` and `completed` count against quantityWanted.
+
+**Booking rules** (`bounty.claim`, one transaction; locks the bounty row, then the user row, then the covering shifts):
+- the account's campus matches the bounty's (else FORBIDDEN); the bounty is `active`;
+- one booked claim per person per bounty; quantity not used up;
+- `expectedPriceCents` equals the current price (a price edit mid-booking returns CONFLICT);
+- the stated condition is at least minCondition;
+- the time is on the 15-minute grid, in the future, within 7 days (`DIBBS_MEETUP_HORIZON_MS`), at an active campus meetup spot, inside a staff shift at that spot with that slot free. Two staff at one spot means two bookings per slot; the server picks the shift;
+- the person has no other meetup at that time. `slotConflicts()` now counts booked bounty meetups, so this also blocks listing and Dibbs offer meetups over one.
+
+**Procedures.** Public (`bounty.*`, no sign-in): `list({campusId, category?, search?})` (active only; filled ones last, marked `isFilled`), `byId({id})` (paused and retired still open, `isOpen: false`), `slots({bountyId})` → `{spots, slots: {spotId, startsAt}[], timezone}`, empty when not buying, filled, or no hours posted. Seller (campus-verified): `claim({bountyId, condition, note?, spotId, startsAt, expectedPriceCents})`, `myClaims`, `claimById({id})` (own claim, or any for staff; others NOT_FOUND), `cancelClaim({id})` (own, booked only). `canCancel` is true only for the person who booked. `seller` and actor names are filled for staff viewers only.
+
+Staff (`bountyStaff.*`, same staff list as Dibbs offers): `bounties.{list, create, update, setStatus}`; `shifts.{list, create({campusId?, spotId, startsAt, endsAt}), remove({id})}` (on the grid, at most 12 hours, no overlap for one staff member; remove is refused while anyone is booked in it); `claims({filter: 'upcoming'|'closed'})`; `act({claimId, expectedVersion, action})` with `complete_paid`, `decline_at_inspection`, `no_show`, `cancel` (a stale version returns CONFLICT); `demand()` (claims and completed buys per bounty and category over 7 and 30 days, beside marketplace listings sold per category).
+
+**Screens.** `/bounties`, `/bounties/[id]`, `/bounties/claims` (My bounties), `/bounties/claims/[id]`, `/staff/bounties` (Claims, Bounties, Hours). Entry points: a card on Browse, "Sell to a bounty" on the Sell chooser, "My bounties" on Profile.
+
+**Catalog.** `backend/dibbs/bounty-catalog.json` is the list as data; `npm run bounties:import [-- --campus arizona --file path]` upserts by (campus, slug) after validating every row. It never deletes, never changes status or imageUrl, and never touches claims. It **does** overwrite title, category, description, accepts, minCondition, price, quantity and isDemo, so a staff edit to a catalog bounty is lost on the next import unless the file is updated too. Rows marked `isDemo` are labeled in the app and refused when `DATABASE_URL` is set unless `--allow-demo`. The 12 shipped rows are all demo with made-up prices.
+
+**Account closure** is refused while a bounty meetup is booked.
+
+**Not in phase 1:** emails or pushes; image upload from the staff screens (the API takes `imageUrl`); a screen for `demand()`; any cap on how many different bounties one person can have booked at once.
