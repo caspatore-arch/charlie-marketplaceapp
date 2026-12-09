@@ -1,1 +1,1 @@
-ALTER TABLE "bounty_claims" ADD COLUMN "paid_cents" integer;
+ALTER TABLE "bounty_claims" ADD COLUMN IF NOT EXISTS "paid_cents" integer;
