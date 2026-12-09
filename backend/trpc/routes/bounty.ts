@@ -38,7 +38,14 @@ import {
 } from '../../db/schema';
 import { MAX_SHIFT_MS, QUANTITY_STATUSES, bountyFields, conditionMeets, slugFor } from '../../dibbs/bounty-rules';
 import { DIBBS_MEETUP_HORIZON_MS, isDibbsStaff } from '../../dibbs/rules';
-import { MEETUP_SLOT_MS, isSlotAligned, isUniqueViolation, slotConflicts, slotStartsFor } from '../lib';
+import {
+  MEETUP_SLOT_MS,
+  directionsUrlFor,
+  isSlotAligned,
+  isUniqueViolation,
+  slotConflicts,
+  slotStartsFor,
+} from '../lib';
 import { campusVerifiedProcedure, publicProcedure, router } from '../trpc';
 import { staffProcedure } from './dibbsOffer';
 
@@ -148,7 +155,7 @@ async function openSlots(db: Db, campusId: string) {
 
 type ClaimViewer = 'seller' | 'staff';
 
-async function claimDetail(db: Db, row: BountyClaim, viewer: ClaimViewer) {
+async function claimDetail(db: Db, row: BountyClaim, viewer: ClaimViewer, viewerId: string) {
   const bounty = await loadBounty(db, row.bountyId);
   const [spot] = await db.select().from(meetupSpots).where(eq(meetupSpots.id, row.spotId));
   const events = await db
@@ -179,7 +186,9 @@ async function claimDetail(db: Db, row: BountyClaim, viewer: ClaimViewer) {
       isDemo: bounty.isDemo,
     },
     spot: spot ?? null,
-    canCancel: row.status === 'booked',
+    directionsUrl: spot ? directionsUrlFor(spot) : null,
+    /** True only for the person who booked; staff cancel through bountyStaff.act. */
+    canCancel: row.status === 'booked' && row.sellerId === viewerId,
     /** Staff only. */
     seller: seller
       ? { id: seller.id, displayName: seller.displayName, campusEmailVerified: seller.campusEmailVerifiedAt != null }
@@ -392,7 +401,7 @@ export const bountyRouter = router({
       if (isUniqueViolation(err)) conflict(SLOT_TAKEN_MESSAGE);
       throw err;
     }
-    return claimDetail(ctx.db, created, 'seller');
+    return claimDetail(ctx.db, created, 'seller', ctx.user.id);
   }),
 
   myClaims: campusVerifiedProcedure.query(async ({ ctx }) => {
@@ -422,7 +431,7 @@ export const bountyRouter = router({
     const [row] = await ctx.db.select().from(bountyClaims).where(eq(bountyClaims.id, input.id)).limit(1);
     const staff = isDibbsStaff(ctx.user);
     if (!row || (row.sellerId !== ctx.user.id && !staff)) noClaim();
-    return claimDetail(ctx.db, row, staff ? 'staff' : 'seller');
+    return claimDetail(ctx.db, row, staff ? 'staff' : 'seller', ctx.user.id);
   }),
 
   cancelClaim: campusVerifiedProcedure.input(z.object({ id: z.uuid() })).mutation(async ({ ctx, input }) => {
@@ -432,7 +441,7 @@ export const bountyRouter = router({
       if (cur.status !== 'booked') conflict('This claim is already closed.');
       return finishClaim(tx, cur, 'cancelled_by_seller', { actorKind: 'seller', actorId: ctx.user.id, kind: 'cancelled' });
     });
-    return claimDetail(ctx.db, row, 'seller');
+    return claimDetail(ctx.db, row, 'seller', ctx.user.id);
   }),
 });
 
@@ -703,7 +712,7 @@ export const bountyStaffRouter = router({
             return finishClaim(tx, cur, 'cancelled_by_staff', by('cancelled', action.message));
         }
       });
-      return claimDetail(ctx.db, row, 'staff');
+      return claimDetail(ctx.db, row, 'staff', ctx.user.id);
     }),
 
   /**

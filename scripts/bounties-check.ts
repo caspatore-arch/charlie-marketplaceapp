@@ -271,6 +271,7 @@ async function main() {
   const staffView = await staffA.bounty.claimById({ id: c1.id });
   check('staff can open any claim and see who the seller is', staffView.seller?.displayName === 'Seller One');
   check('the seller view does not include staff-only details', (await s1.bounty.claimById({ id: c1.id })).seller === null);
+  check('only the person who booked is offered the seller cancel', (await s1.bounty.claimById({ id: c1.id })).canCancel === true && staffView.canCancel === false);
   await rejects('another student gets NOT_FOUND on a claim', () => s4.bounty.claimById({ id: c1.id }), 'NOT_FOUND');
   await rejects('another student gets NOT_FOUND cancelling a claim', () => s4.bounty.cancelClaim({ id: c1.id }), 'NOT_FOUND');
   await rejects('a signed-out visitor cannot open a claim', () => anon.bounty.claimById({ id: c1.id }), 'UNAUTHORIZED');
