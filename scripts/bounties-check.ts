@@ -374,6 +374,14 @@ async function main() {
   const second = await claim(s3, lamp.id, T5, { expectedPriceCents: 800 });
   check('with two staff there, a second student can take the same time', second.status === 'booked' && (await claimRow(second.id)).shiftId !== (await claimRow(booked.id)).shiftId);
 
+  /* =============================== A FULLY BOOKED SPOT =============================== */
+  const fan = await mkBounty('Box fan');
+  const onlyTime = slotAt(90 * HOUR);
+  await staffA.bountyStaff.shifts.create({ spotId: SPOT_B, startsAt: onlyTime, endsAt: plus(onlyTime, SLOT) });
+  await claim(s2, fan.id, onlyTime, { spotId: SPOT_B });
+  const allTaken = await anon.bounty.slots({ bountyId: lamp.id });
+  check('a spot with staff hours stays listed when every time there is taken', allTaken.spots.some((s) => s.id === SPOT_B) && !allTaken.slots.some((s) => s.spotId === SPOT_B), allTaken.spots.map((s) => s.name).join(', '));
+
   /* ==================================== REST OF APP ==================================== */
   console.log('\n# busy times and account closure');
 

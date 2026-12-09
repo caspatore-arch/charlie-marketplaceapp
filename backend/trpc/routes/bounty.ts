@@ -141,10 +141,11 @@ async function openSlots(db: Db, campusId: string) {
   const slots = new Map<string, { spotId: string; startsAt: Date }>();
   const spots = new Map<string, MeetupSpot>();
   for (const { shift, spot } of shifts) {
+    // Listed even when every time there is taken, so the app can say so.
+    spots.set(spot.id, spot);
     for (const startsAt of slotStartsFor([shift], { now, until })) {
       if (taken.has(`${shift.id}|${startsAt.getTime()}`)) continue;
       slots.set(`${spot.id}|${startsAt.getTime()}`, { spotId: spot.id, startsAt });
-      spots.set(spot.id, spot);
     }
   }
   return {
