@@ -59,6 +59,10 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.inkFaint,
+        // Six tabs leave about 62pt each on a 375pt phone. The built-in 5pt
+        // side padding on each tab leaves too little for "Community", so labels
+        // may extend into it. The line height keeps the "y" from being cut off.
+        tabBarLabelStyle: { minWidth: 60, textAlign: 'center', lineHeight: 13, flexShrink: 0 },
         // On desktop the bar is capped to the content column's width so it
         // lines up with the grid above it. It stays a bottom bar — turning it
         // into a sidebar is a design decision nobody has made.
