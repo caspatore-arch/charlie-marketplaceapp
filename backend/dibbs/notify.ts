@@ -107,7 +107,7 @@ function esc(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-const CONDITION_LABEL: Record<string, string> = { new: 'New', like_new: 'Like new', good: 'Good', fair: 'Fair' };
+export const CONDITION_LABEL: Record<string, string> = { new: 'New', like_new: 'Like new', good: 'Good', fair: 'Fair' };
 const MAX_INLINE_BYTES = 5 * 1024 * 1024;
 
 async function teamEmail(db: Db, request: DibbsOfferRequest, kind: TeamKind, to: string): Promise<EmailMessage> {

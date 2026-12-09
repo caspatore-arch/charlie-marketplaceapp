@@ -654,9 +654,17 @@ A public list of prices Dibbs itself will pay for specific items. A student who 
 - `bounties`: campusId, slug (unique per campus), title, category, description, accepts, minCondition, priceCents (> 0), imageUrl?, quantityWanted? (null = no limit), status (`active`|`paused`|`retired`), isDemo, createdById?.
 - `staff_shifts`: campusId, staffId, spotId, startsAt, endsAt, removedAt? (soft delete, so old claims keep their shift).
 - `bounty_claims`: bountyId, sellerId, campusId, priceCents (copied at claim time), condition, note?, shiftId, spotId, meetupStartsAt, status, paidRecordedAt?, paidRecordedBy?, version. Partial unique indexes, both `where status = 'booked'`: (shiftId, meetupStartsAt) and (bountyId, sellerId).
-- `bounty_claim_events`: append-only; claimId, actorKind (`seller`|`staff`), actorId, kind, fromStatus?, toStatus?, message?.
+- `bounty_claim_events`: claimId, actorKind (`seller`|`staff`|`system`), actorId, kind, fromStatus?, toStatus?, message?. Append-only, except the `system` email rows below.
 
 **Claim states.** `booked` → (seller) `cancelled_by_seller`; (staff) `completed` (took the item and paid) | `declined_at_inspection` (reason required, shown to the seller) | `no_show` | `cancelled_by_staff` (reason required). All but `booked` are final. Any exit from `booked` frees the time. `booked` and `completed` count against quantityWanted.
+
+**Team emails** (`backend/dibbs/bounty-notify.ts`, no migration). A booking, and a seller cancelling one, each email the team inbox `DIBBS_OFFERS_EMAIL` and the sign-in email of the staff member whose hours were booked (one email if they are the same address). Staff cancellations and sellers get none. The email gives the item, the claim's price, the seller's name, condition and note, the time in campus time with its zone, the spot and its directions line, and `<EXPO_PUBLIC_WEB_BASE_URL or https://trydibbs.com>/staff/bounties?claim=<id>`.
+- Queued as a `bounty_claim_events` row of kind `email_pending` in the same transaction as the change, so email can never fail or block a booking. A worker in the server process runs every 30 s, leases due rows for 5 minutes, and retries after 1, 2, 4 and 8 minutes. A booking cancelled before its email went out sends only the cancellation.
+- Finished rows become `email_sent`, `email_skipped`, `email_failed` (fifth failure) or `email_no_recipient` (no inbox set and no staff address). Staff see the last two on the booking; sellers see none of these rows.
+
+**Operator settings.** `DIBBS_STAFF_EMAILS` (comma-separated sign-in emails; or `DIBBS_STAFF_USER_IDS`) decides who is staff, and so who can post the hours students book. `DIBBS_OFFERS_EMAIL` is the team inbox. Real delivery also needs the existing live email settings (`EMAIL_MODE=live`, `RESEND_API_KEY`, `EMAIL_FROM`).
+
+**Staff dashboard.** In the app: Profile (the account icon) → "Bounties (staff)", shown only to staff, which opens `/staff/bounties`. Hours are posted and removed under its Hours section; those hours are the only source of bookable times.
 
 **Booking rules** (`bounty.claim`, one transaction; locks the bounty row, then the user row, then the covering shifts):
 - the account's campus matches the bounty's (else FORBIDDEN); the bounty is `active`;
@@ -682,4 +690,4 @@ Staff (`bountyStaff.*`, same staff list as Dibbs offers): `bounties.{list, creat
 
 **Account closure** is refused while a bounty meetup is booked.
 
-**Not in phase 1:** emails or pushes; image upload from the staff screens (the API takes `imageUrl`); a screen for `demand()`; any cap on how many different bounties one person can have booked at once.
+**Not in phase 1:** emails to sellers, or pushes; image upload from the staff screens (the API takes `imageUrl`); a screen for `demand()`; any cap on how many different bounties one person can have booked at once.

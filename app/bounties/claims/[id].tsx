@@ -66,6 +66,8 @@ export default function BountyClaimScreen() {
   const copy = claimStatusCopy(c.status);
   const zone = zoneAbbreviation(c.timezone);
   const note = [...c.timeline].reverse().find((e) => e.actor === 'staff' && e.message)?.message;
+  // Only staff are sent these: a team email about this booking never went out.
+  const emailProblem = c.timeline.find((e) => e.actor === 'system' && e.message)?.message;
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
@@ -82,6 +84,11 @@ export default function BountyClaimScreen() {
           {copy.body}
         </Text>
         {note ? <Text variant="body">{`From Dibbs: ${note}`}</Text> : null}
+        {emailProblem ? (
+          <Text variant="bodySm" color="danger" accessibilityRole="alert">
+            {emailProblem}
+          </Text>
+        ) : null}
       </View>
 
       <Card style={styles.card}>

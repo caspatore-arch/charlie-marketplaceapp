@@ -7,6 +7,7 @@ import { db, dbKind } from './db/client';
 import { resolveSmsMode } from './sms/provider';
 import { resolveEmailMode } from './email/provider';
 import { startBookingEmailDispatcher } from './email/bookings';
+import { startBountyEmailDispatcher } from './dibbs/bounty-notify';
 import { startDibbsEmailDispatcher } from './dibbs/notify';
 import { startSmsDispatcher } from './sms/outbox';
 import { startRetentionSweeper } from './retention';
@@ -27,6 +28,7 @@ async function main() {
   startSmsDispatcher(db);
   startBookingEmailDispatcher(db);
   startDibbsEmailDispatcher(db);
+  startBountyEmailDispatcher(db);
   startRetentionSweeper(db);
 
   const port = env.port;

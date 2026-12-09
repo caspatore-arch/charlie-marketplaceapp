@@ -1,7 +1,8 @@
 /**
  * Staff bounties (route `/staff/bounties`, optional `?section=hours`): booked
  * meetups, the bounties, the hours students can book, and the way into the
- * custom offer (Call Dibbs) queue. Buying team only.
+ * custom offer (Call Dibbs) queue. Buying team only. Team emails link here with
+ * `?claim=<id>`, which puts that booking first.
  */
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -25,10 +26,10 @@ const SECTIONS = [
 type Section = (typeof SECTIONS)[number]['key'];
 
 export default function StaffBountiesScreen() {
-  const params = useLocalSearchParams<{ section?: string }>();
+  const params = useLocalSearchParams<{ section?: string; claim?: string }>();
   const [section, setSection] = useState<Section>(SECTIONS.find((s) => s.key === params.section)?.key ?? 'claims');
   return (
-    <StaffGate returnTo="/staff/bounties">
+    <StaffGate returnTo={params.claim ? `/staff/bounties?claim=${encodeURIComponent(params.claim)}` : '/staff/bounties'}>
       <Screen scroll contentContainerStyle={styles.content}>
         <Stack.Screen options={{ title: 'Bounties (staff)' }} />
         <Text variant="caption" color="inkMuted">
@@ -39,7 +40,7 @@ export default function StaffBountiesScreen() {
             <Chip key={s.key} label={s.label} selected={section === s.key} onPress={() => setSection(s.key)} />
           ))}
         </View>
-        {section === 'claims' ? <ClaimsSection /> : null}
+        {section === 'claims' ? <ClaimsSection highlightId={params.claim} /> : null}
         {section === 'bounties' ? <BountiesSection /> : null}
         {section === 'hours' ? <HoursSection /> : null}
         {section === 'offers' ? <CustomOffers /> : null}

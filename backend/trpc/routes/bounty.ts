@@ -36,6 +36,7 @@ import {
   type BountyClaimStatus,
   type MeetupSpot,
 } from '../../db/schema';
+import { enqueueBountyEmail, showInTimeline } from '../../dibbs/bounty-notify';
 import { MAX_SHIFT_MS, QUANTITY_STATUSES, bountyFields, conditionMeets, slugFor } from '../../dibbs/bounty-rules';
 import { DIBBS_MEETUP_HORIZON_MS, isDibbsStaff } from '../../dibbs/rules';
 import {
@@ -194,10 +195,10 @@ async function claimDetail(db: Db, row: BountyClaim, viewer: ClaimViewer, viewer
     seller: seller
       ? { id: seller.id, displayName: seller.displayName, campusEmailVerified: seller.campusEmailVerifiedAt != null }
       : null,
-    timeline: events.map((e) => ({
+    timeline: events.filter((e) => showInTimeline(e.kind, viewer)).map((e) => ({
       id: e.id,
       kind: e.kind,
-      actor: e.actorKind as 'seller' | 'staff',
+      actor: e.actorKind as 'seller' | 'staff' | 'system',
       /** Staff see who acted; sellers only see "Dibbs". */
       actorName: viewer === 'staff' ? (people.find((p) => p.id === e.actorId)?.displayName ?? null) : null,
       message: e.message,
@@ -395,6 +396,7 @@ export const bountyRouter = router({
         await tx
           .insert(bountyClaimEvents)
           .values({ claimId: claim!.id, actorKind: 'seller', actorId: userId, kind: 'booked', toStatus: 'booked' });
+        await enqueueBountyEmail(tx, claim!.id, 'booked');
         return claim!;
       });
     } catch (err) {
@@ -440,7 +442,9 @@ export const bountyRouter = router({
       const cur = await lockClaim(tx, input.id);
       if (cur.sellerId !== ctx.user.id) noClaim();
       if (cur.status !== 'booked') conflict('This claim is already closed.');
-      return finishClaim(tx, cur, 'cancelled_by_seller', { actorKind: 'seller', actorId: ctx.user.id, kind: 'cancelled' });
+      const closed = await finishClaim(tx, cur, 'cancelled_by_seller', { actorKind: 'seller', actorId: ctx.user.id, kind: 'cancelled' });
+      await enqueueBountyEmail(tx, closed.id, 'cancelled_by_seller');
+      return closed;
     });
     return claimDetail(ctx.db, row, 'seller', ctx.user.id);
   }),

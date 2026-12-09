@@ -1404,7 +1404,7 @@ export const bountyClaimEvents = pgTable(
     claimId: uuid('claim_id')
       .notNull()
       .references(() => bountyClaims.id, { onDelete: 'cascade' }),
-    actorKind: text('actor_kind').notNull(), // 'seller' | 'staff'
+    actorKind: text('actor_kind').notNull(), // 'seller' | 'staff' | 'system' (email queue rows, see dibbs/bounty-notify.ts)
     actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
     kind: text('kind').notNull(),
     fromStatus: text('from_status'),

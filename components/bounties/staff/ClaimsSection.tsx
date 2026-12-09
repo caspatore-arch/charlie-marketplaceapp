@@ -19,7 +19,7 @@ import { ServerErrorNote } from '@/components/offers/ServerErrorNote';
 import { shortWhen } from '@/components/booking/time';
 import { claimStatusCopy } from '@/components/bounties/copy';
 import { CONDITION_LABELS } from '@/constants/campus';
-import { space } from '@/constants/theme';
+import { colors, space } from '@/constants/theme';
 import { trpc } from '@/lib/trpc';
 import type { RouterOutputs } from '@/types';
 import { formatPrice } from '@/utils/format';
@@ -56,10 +56,15 @@ const ACTIONS: Record<ActionType, { button: string; ask: (r: Row) => string; con
   },
 };
 
-export function ClaimsSection() {
+export function ClaimsSection({ highlightId }: { highlightId?: string }) {
+  const router = useRouter();
   const isFocused = useIsFocused();
   const [filter, setFilter] = useState<'upcoming' | 'closed'>('upcoming');
   const query = trpc.bountyStaff.claims.useQuery({ filter }, { refetchInterval: isFocused ? POLL_MS : false });
+  // The booking an email linked to goes first. If it has since been cancelled
+  // or finished it isn't in this list, so offer to open it directly.
+  const rows = [...(query.data ?? [])].sort((a, b) => Number(b.id === highlightId) - Number(a.id === highlightId));
+  const linkedElsewhere = highlightId && filter === 'upcoming' && query.data && !rows.some((r) => r.id === highlightId);
 
   return (
     <View style={styles.wrap}>
@@ -67,6 +72,13 @@ export function ClaimsSection() {
         <Chip label="Upcoming" selected={filter === 'upcoming'} onPress={() => setFilter('upcoming')} />
         <Chip label="Done" selected={filter === 'closed'} onPress={() => setFilter('closed')} />
       </View>
+      {linkedElsewhere ? (
+        <Button
+          title="Open the booking from your email"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/bounties/claims/[id]', params: { id: highlightId } })}
+        />
+      ) : null}
       {query.isPending ? (
         <Skeleton height={140} />
       ) : !query.data ? (
@@ -77,13 +89,13 @@ export function ClaimsSection() {
           body={filter === 'upcoming' ? 'Booked bounties show up here. Post hours so students can book.' : undefined}
         />
       ) : (
-        query.data.map((row) => <ClaimCard key={row.id} row={row} />)
+        rows.map((row) => <ClaimCard key={row.id} row={row} fromEmail={row.id === highlightId} />)
       )}
     </View>
   );
 }
 
-function ClaimCard({ row }: { row: Row }) {
+function ClaimCard({ row, fromEmail }: { row: Row; fromEmail: boolean }) {
   const router = useRouter();
   const utils = trpc.useUtils();
   const [pending, setPending] = useState<ActionType | null>(null);
@@ -110,7 +122,12 @@ function ClaimCard({ row }: { row: Row }) {
   };
 
   return (
-    <Card style={styles.card}>
+    <Card style={[styles.card, fromEmail && styles.fromEmail]}>
+      {fromEmail ? (
+        <Text variant="caption" color="accent" weight="600">
+          From your email
+        </Text>
+      ) : null}
       <View style={styles.top}>
         <Text variant="heading" style={styles.title}>
           {row.title}
@@ -177,6 +194,7 @@ const styles = StyleSheet.create({
   wrap: { gap: space.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   card: { gap: space.sm },
+  fromEmail: { borderWidth: 2, borderColor: colors.accent },
   top: { flexDirection: 'row', gap: space.md },
   title: { flex: 1 },
   confirm: { gap: space.sm },

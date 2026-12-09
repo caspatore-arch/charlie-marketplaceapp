@@ -232,7 +232,9 @@ async function main() {
   const c1 = await claim(s1, fridge.id, T0, { note: 'Has the shelf' });
   check('a verified student can claim a bounty at an open time', c1.status === 'booked' && c1.priceCents === 4000 && c1.note === 'Has the shelf');
   check('the claim carries the time, place and bounty', c1.meetupStartsAt.getTime() === T0.getTime() && c1.spot?.name === 'Union' && c1.bounty.title === 'Mini fridge');
-  const events = await db.select().from(bountyClaimEvents).where(eq(bountyClaimEvents.claimId, c1.id));
+  const allEvents = await db.select().from(bountyClaimEvents).where(eq(bountyClaimEvents.claimId, c1.id));
+  const events = allEvents.filter((e) => !e.kind.startsWith('email_'));
+  check('claiming queues one team email in the same write', allEvents.filter((e) => e.kind === 'email_pending').length === 1);
   check('claiming writes an audit event', events.length === 1 && events[0]!.kind === 'booked' && events[0]!.actorId === S1);
   const afterClaim = await anon.bounty.slots({ bountyId: fridge.id });
   check('a booked time is no longer offered', afterClaim.slots.length === 7 && !afterClaim.slots.some((s) => s.startsAt.getTime() === T0.getTime()));
@@ -363,7 +365,11 @@ async function main() {
   await rejects('hours with a booked claim cannot be removed', () => staffA.bountyStaff.shifts.remove({ id: shift.id }), 'CONFLICT');
   check('the hours list counts bookings', (await staffA.bountyStaff.shifts.list()).find((s) => s.id === shift.id)!.bookedCount >= 1);
   const free = await staffA.bountyStaff.shifts.create({ spotId: SPOT_B, startsAt: slotAt(60 * HOUR), endsAt: slotAt(61 * HOUR) });
+  const offersFree = async () =>
+    (await anon.bounty.slots({ bountyId: lamp.id })).slots.some((s) => s.spotId === SPOT_B && s.startsAt.getTime() === free.startsAt.getTime());
+  check('hours staff post show up as times a student can book', await offersFree());
   await staffA.bountyStaff.shifts.remove({ id: free.id });
+  check('removing hours takes their unbooked times off the list', !(await offersFree()));
   check('hours with no bookings can be removed', !(await staffA.bountyStaff.shifts.list()).some((s) => s.id === free.id));
   await rejects('removed hours cannot be booked', () => claim(s3, lamp.id, free.startsAt, { spotId: SPOT_B, expectedPriceCents: 800 }), 'BAD_REQUEST');
 
@@ -436,6 +442,108 @@ async function main() {
     badImport = (e as Error).message;
   }
   check('a bad catalog row stops the import and names the row', badImport.includes(sample[1]!.slug), badImport.slice(0, 120));
+
+  /* ==================================== TEAM EMAILS ==================================== */
+  console.log('\n# team emails');
+
+  const { dispatchBountyEmails } = await import('../backend/dibbs/bounty-notify');
+  const { SimulatedEmailProvider, setEmailProviderForTests } = await import('../backend/email/provider');
+  const mail = new SimulatedEmailProvider();
+  setEmailProviderForTests(mail);
+  const INBOX = 'team@example.test';
+  const STAFF_A_EMAIL = `bounty-${STAFF_A.slice(-4)}@demo.campus.test`;
+  process.env.DIBBS_OFFERS_EMAIL = INBOX;
+  // Everything booked by the checks above is queued too; set it aside.
+  await db.update(bountyClaimEvents).set({ kind: 'email_skipped' }).where(eq(bountyClaimEvents.kind, 'email_pending'));
+
+  const mailStart = slotAt(100 * HOUR);
+  await staffA.bountyStaff.shifts.create({ spotId: SPOT_A, startsAt: mailStart, endsAt: plus(mailStart, 3 * HOUR) });
+  let slotNo = 0;
+  const bookFresh = async (who: typeof s1, title: string, patch: Record<string, unknown> = {}) => {
+    const b = await mkBounty(title);
+    return claim(who, b.id, plus(mailStart, slotNo++ * SLOT), patch);
+  };
+  /** One dispatcher run, `later` ms from now; returns what it sent. */
+  const send = async (later = 0) => {
+    const before = mail.sent.length;
+    await dispatchBountyEmails(db, new Date(Date.now() + later));
+    return mail.sent.slice(before);
+  };
+  const toList = (sent: { to: string }[]) => sent.map((m) => m.to).sort().join();
+  const pair = [INBOX, STAFF_A_EMAIL].sort().join();
+  const subjects = (sent: { subject: string }[]) => sent.map((m) => m.subject).join(' | ');
+
+  const booking = await bookFresh(s1, 'Toaster oven', { note: 'Has the tray' });
+  check('booking does not send email while the student waits', mail.sent.length === 0);
+  const bookedMail = await send();
+  check('a booking emails the team inbox and the staff member on that shift', toList(bookedMail) === pair, toList(bookedMail));
+  const body = bookedMail[0]?.text ?? '';
+  const wanted = ['Toaster oven', '$40', 'Seller One', 'Good', 'Has the tray', 'MST', 'Union', booking.spot!.description, `/staff/bounties?claim=${booking.id}`];
+  const missing = wanted.filter((w) => !body.includes(w));
+  check('the email says what, how much, who, when, where, and links the booking', bookedMail.length > 0 && missing.length === 0, missing.join(', '));
+  check('the email promises no payment protection', bookedMail.length > 0 && !/protect|guarantee|escrow|secure payment/i.test(`${bookedMail[0]!.subject} ${body}`));
+  check('a booking is emailed once', bookedMail.length === 2 && (await send(HOUR)).length === 0);
+
+  await s1.bounty.cancelClaim({ id: booking.id });
+  const cancelMail = await send();
+  check('a seller cancelling emails the same two people', toList(cancelMail) === pair && cancelMail.every((m) => /cancelled/i.test(m.subject)), subjects(cancelMail));
+  check('a cancellation is emailed once', cancelMail.length === 2 && (await send(HOUR)).length === 0);
+
+  const byStaff = await bookFresh(s2, 'Rice cooker');
+  await send();
+  await act(byStaff.id, { type: 'cancel', message: 'Shift changed' });
+  const sentBefore = mail.sent.length;
+  await send();
+  check('a cancellation by staff sends nothing', sentBefore > 0 && mail.sent.length === sentBefore);
+
+  const quick = await bookFresh(s2, 'Kettle');
+  await s2.bounty.cancelClaim({ id: quick.id });
+  const quickMail = await send();
+  check('cancelled before the booking email went out: only the cancellation is sent', quickMail.length === 2 && quickMail.every((m) => /cancelled/i.test(m.subject)), subjects(quickMail));
+
+  await bookFresh(s3, 'Blender');
+  mail.failNext = 1;
+  const partly = await send();
+  check('one failed send does not stop the other', partly.length === 1);
+  check('a failed send waits before retrying', partly.length === 1 && (await send(30_000)).length === 0);
+  const retried = await send(2 * MIN);
+  check('the retry reaches only the person who missed it', retried.length === 1 && retried[0]!.to !== partly[0]?.to);
+  check('after the retry nothing more is sent', retried.length === 1 && (await send(HOUR)).length === 0);
+
+  await bookFresh(s4, 'Fan heater');
+  const beforeRace = mail.sent.length;
+  await Promise.all([dispatchBountyEmails(db), dispatchBountyEmails(db)]);
+  check('two servers sending at once do not double up', mail.sent.length - beforeRace === 2, `${mail.sent.length - beforeRace}`);
+
+  setEmailProviderForTests({ mode: 'simulated', send: async () => { throw new Error('provider down'); } });
+  const outage = await bookFresh(s1, 'Air purifier');
+  check('a booking succeeds while email is down', outage.status === 'booked');
+  for (let i = 1; i <= 5; i += 1) await dispatchBountyEmails(db, new Date(Date.now() + i * HOUR));
+  setEmailProviderForTests(mail);
+  check('after five failed tries it stops', (await send(10 * HOUR)).length === 0);
+  const outageForStaff = await staffA.bounty.claimById({ id: outage.id });
+  check('staff can see on the booking that the email never went out', outageForStaff.timeline.some((e) => e.kind === 'email_failed' && !!e.message));
+  const outageForSeller = await s1.bounty.claimById({ id: outage.id });
+  check('the seller sees nothing about team email', outageForSeller.timeline.length === 1 && outageForSeller.timeline[0]!.kind === 'booked', outageForSeller.timeline.map((e) => e.kind).join());
+
+  delete process.env.DIBBS_OFFERS_EMAIL;
+  await bookFresh(s2, 'Space heater');
+  const noInbox = await send();
+  check('with no team inbox set, the shift’s staff member is still emailed', toList(noInbox) === STAFF_A_EMAIL, toList(noInbox));
+
+  process.env.DIBBS_OFFERS_EMAIL = STAFF_A_EMAIL.toUpperCase();
+  await bookFresh(s3, 'Coffee maker');
+  const sameAddress = await send();
+  check('when the inbox is the staff member’s address, they get one email', sameAddress.length === 1, toList(sameAddress));
+
+  delete process.env.DIBBS_OFFERS_EMAIL;
+  await db.update(users).set({ email: null }).where(eq(users.id, STAFF_A));
+  const nobody = await bookFresh(s4, 'Hot plate');
+  check('with nobody to email, the booking still succeeds', nobody.status === 'booked');
+  check('and nothing is sent', (await send()).length === 0);
+  const nobodyForStaff = await staffB.bounty.claimById({ id: nobody.id });
+  check('the booking records that nobody was emailed, and what to set', nobodyForStaff.timeline.some((e) => e.kind === 'email_no_recipient' && /DIBBS_OFFERS_EMAIL/.test(e.message ?? '')));
+  await db.update(users).set({ email: STAFF_A_EMAIL }).where(eq(users.id, STAFF_A));
 
   await pglite?.close();
   console.log(`\n${passes} passed, ${failures} failed`);
