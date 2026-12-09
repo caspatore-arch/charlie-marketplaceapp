@@ -117,6 +117,7 @@ export default function RootLayout() {
                 <Stack.Screen name="payments/[reservationId]" options={{ title: 'Payment' }} />
                 <Stack.Screen name="legal/terms" options={{ title: 'Terms of Service' }} />
                 <Stack.Screen name="legal/privacy" options={{ title: 'Privacy Policy' }} />
+                <Stack.Screen name="support" options={{ title: 'Support' }} />
                 <Stack.Screen
                   name="auth/sign-in"
                   options={{ presentation: 'modal', title: 'Sign in' }}

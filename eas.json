@@ -13,23 +13,27 @@
     },
     "preview": {
       "distribution": "internal",
-      "channel": "preview",
       "ios": {
         "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_RORK_API_BASE_URL": "https://api.trydibbs.com",
+        "EXPO_PUBLIC_WEB_BASE_URL": "https://trydibbs.com",
+        "EXPO_PUBLIC_DEV_LOGIN": "0"
       }
     },
     "production": {
       "autoIncrement": true,
-      "channel": "production"
+      "env": {
+        "EXPO_PUBLIC_RORK_API_BASE_URL": "https://api.trydibbs.com",
+        "EXPO_PUBLIC_WEB_BASE_URL": "https://trydibbs.com",
+        "EXPO_PUBLIC_DEV_LOGIN": "0"
+      }
     }
   },
   "submit": {
     "production": {
-      "ios": {
-        "appleId": "REPLACE_ME_APPLE_ID_EMAIL",
-        "ascAppId": "REPLACE_ME_APP_STORE_CONNECT_APP_ID",
-        "appleTeamId": "REPLACE_ME_APPLE_TEAM_ID"
-      }
+      "ios": {}
     }
   }
 }

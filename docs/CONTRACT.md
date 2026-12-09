@@ -89,6 +89,7 @@ auth.requestCode      pub  { email }                → { ok: true, simulated, r
 auth.methods          pub  –                        → { primary: 'email' | 'phone', phone: { available, simulated }, email: { available, simulated } }   (which sign-in methods deliver codes now. `primary` is 'phone' only when SMS is live; otherwise 'email'. Clients lead with `primary` and offer the other as secondary.)
 auth.verifyCode       pub  { email, code, displayName? } → { token, user }   (user includes `campus`, same shape as auth.me)
 auth.devSignIn        pub  { userId }               → { token, user }   (only if DEV_LOGIN=1; user includes `campus`)
+                      App Review sign-in: when APP_REVIEW_EMAIL and APP_REVIEW_CODE (six digits) are both set, that one address signs in through requestCode/verifyCode with the fixed code. No code is stored or emailed for it, emailed codes are not accepted for it, it never becomes campus-verified (its inbox is unproven), it is refused (FORBIDDEN) if listed as staff or a moderator, and five wrong codes lock it for an hour (TOO_MANY_REQUESTS). `backend/auth/app-review.ts`, `npm run test:app-review`.
 auth.me               P    –                        → User (with campus, canPost, postingStatus)
 auth.signOut          P    –                        → { ok }
 
