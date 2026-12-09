@@ -415,13 +415,13 @@ async function main() {
   console.log('\n# catalog import');
 
   const sample = readBountyCatalog();
-  check('the shipped catalog has about 12 rows, all marked demo, with unique slugs', sample.length >= 10 && sample.every((r) => r.isDemo === true) && new Set(sample.map((r) => r.slug)).size === sample.length, `${sample.length} rows`);
+  check('the shipped catalog has researched prices (no demo rows) and unique slugs', sample.length >= 10 && sample.every((r) => !r.isDemo) && new Set(sample.map((r) => r.slug)).size === sample.length, `${sample.length} rows`);
   const before = (await db.select().from(bounties)).length;
   // Into the second campus, so shipped slugs can't collide with the fixtures above.
   const first = await importBountyCatalog(db, OTHER_CAMPUS_ID, sample);
   check('importing the catalog adds every row', first.added === sample.length && first.updated === 0 && (await db.select().from(bounties)).length === before + sample.length);
   const imported = await anon.bounty.list({ campusId: OTHER_CAMPUS_ID });
-  check('imported sample rows are labeled demo in the public list', sample.every((r) => imported.find((b) => b.slug === r.slug)?.isDemo === true));
+  check('imported rows carry the demo label exactly as the file sets it', sample.every((r) => imported.find((b) => b.slug === r.slug)?.isDemo === (r.isDemo ?? false)));
 
   const target = (await db.select().from(bounties).where(and(eq(bounties.campusId, OTHER_CAMPUS_ID), eq(bounties.slug, sample[0]!.slug))))[0]!;
   const importedClaimShift = slotAt(70 * HOUR);

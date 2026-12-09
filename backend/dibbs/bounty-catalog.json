@@ -1,128 +1,562 @@
 [
   {
+    "slug": "airpods-pro",
+    "title": "AirPods Pro (2nd generation)",
+    "category": "tech",
+    "description": "Apple wireless earbuds with noise cancelling and a charging case.",
+    "accepts": "Both earbuds and the charging case work, with USB-C or Lightning cable. Signed out of Find My / unpaired from the previous Apple ID.",
+    "minCondition": "like_new",
+    "priceCents": 7300,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "airpods-4",
+    "title": "AirPods 4",
+    "category": "tech",
+    "description": "Apple wireless earbuds (4th generation) with a charging case.",
+    "accepts": "Both earbuds and the charging case work. Unpaired from the previous Apple ID with Find My off.",
+    "minCondition": "like_new",
+    "priceCents": 5000,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "airpods-max",
+    "title": "AirPods Max",
+    "category": "tech",
+    "description": "Apple over-ear wireless headphones with noise cancelling.",
+    "accepts": "Both ear cushions intact, noise cancelling works, no dents in the cups, charges. Unpaired from the previous Apple ID.",
+    "minCondition": "good",
+    "priceCents": 16800,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "logitech-mx-master-3s",
+    "title": "Logitech MX Master 3S mouse",
+    "category": "tech",
+    "description": "A Logitech MX Master 3S wireless mouse.",
+    "accepts": "Scroll wheel, buttons and sensor all work. Bolt receiver or USB-C cable included.",
+    "minCondition": "good",
+    "priceCents": 4000,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "iphone-13-128",
+    "title": "iPhone 13 (128GB, unlocked)",
+    "category": "tech",
+    "description": "An unlocked iPhone 13 with 128GB of storage.",
+    "accepts": "Unlocked, not carrier-locked. Signed out of iCloud/Apple ID with Find My turned off. Battery health 80% or higher. No cracked screen or back glass.",
+    "minCondition": "good",
+    "priceCents": 15700,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "iphone-14-128",
+    "title": "iPhone 14 (128GB, unlocked)",
+    "category": "tech",
+    "description": "An unlocked iPhone 14 with 128GB of storage.",
+    "accepts": "Unlocked, not carrier-locked. Signed out of iCloud/Apple ID with Find My turned off. Battery health 80% or higher. No cracked screen or back glass.",
+    "minCondition": "good",
+    "priceCents": 19600,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "iphone-15-128",
+    "title": "iPhone 15 (128GB, unlocked)",
+    "category": "tech",
+    "description": "An unlocked iPhone 15 with 128GB of storage.",
+    "accepts": "Unlocked, not carrier-locked. Signed out of iCloud/Apple ID with Find My turned off. Battery health 80% or higher. No cracked screen or back glass.",
+    "minCondition": "good",
+    "priceCents": 25900,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "ipad-10th-gen",
+    "title": "iPad (10th generation, 64GB Wi-Fi)",
+    "category": "tech",
+    "description": "A 10th generation iPad with 64GB of storage and Wi-Fi.",
+    "accepts": "Screen not cracked and touch works. Signed out of iCloud/Apple ID with Find My turned off. Battery health 80% or higher, if shown. Charger included.",
+    "minCondition": "good",
+    "priceCents": 18900,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "ipad-air-m1",
+    "title": "iPad Air (5th generation, M1, 64GB Wi-Fi)",
+    "category": "tech",
+    "description": "An iPad Air with the M1 chip, 64GB of storage and Wi-Fi.",
+    "accepts": "Screen not cracked and touch works. Signed out of iCloud/Apple ID with Find My turned off. Battery health 80% or higher, if shown. Charger included.",
+    "minCondition": "good",
+    "priceCents": 23000,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "apple-pencil-2",
+    "title": "Apple Pencil (2nd generation)",
+    "category": "tech",
+    "description": "An Apple Pencil 2 that attaches magnetically to iPad.",
+    "accepts": "Charges and pairs, tip not worn flat. Original tip OK.",
+    "minCondition": "good",
+    "priceCents": 3500,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "macbook-air-m1",
+    "title": "MacBook Air (M1, 2020, 8GB/256GB)",
+    "category": "tech",
+    "description": "A 2020 MacBook Air with the M1 chip, 8GB of memory and 256GB of storage.",
+    "accepts": "Signed out of iCloud/Apple ID with Find My turned off and no MDM lock. Battery health 80% or higher. No cracked screen, working keyboard, charger included.",
+    "minCondition": "good",
+    "priceCents": 23700,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "macbook-air-m2",
+    "title": "MacBook Air (M2, 2022, 8GB/256GB)",
+    "category": "tech",
+    "description": "A 2022 MacBook Air with the M2 chip, 8GB of memory and 256GB of storage.",
+    "accepts": "Signed out of iCloud/Apple ID with Find My turned off and no MDM lock. Battery health 80% or higher. No cracked screen, working keyboard, charger included.",
+    "minCondition": "good",
+    "priceCents": 35000,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "apple-watch-se-2",
+    "title": "Apple Watch SE (2nd gen, GPS)",
+    "category": "tech",
+    "description": "A 2nd generation Apple Watch SE with GPS in 40mm or 44mm.",
+    "accepts": "Unpaired from the previous iPhone with Activation Lock off. Battery health 80% or higher. No cracked screen. Charger included.",
+    "minCondition": "good",
+    "priceCents": 8000,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "apple-watch-series-9",
+    "title": "Apple Watch Series 9 (GPS)",
+    "category": "tech",
+    "description": "A Series 9 Apple Watch with GPS in 41mm or 45mm.",
+    "accepts": "Unpaired from the previous iPhone with Activation Lock off. Battery health 80% or higher. No cracked screen. Charger included.",
+    "minCondition": "good",
+    "priceCents": 13600,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "nintendo-switch-oled",
+    "title": "Nintendo Switch OLED",
+    "category": "tech",
+    "description": "A Nintendo Switch OLED console with dock and Joy-Con.",
+    "accepts": "Console, dock, power adapter and both Joy-Con included and working. No Joy-Con drift. Console not banned.",
+    "minCondition": "good",
+    "priceCents": 14000,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "nintendo-switch",
+    "title": "Nintendo Switch (standard)",
+    "category": "tech",
+    "description": "A standard Nintendo Switch console with dock and Joy-Con.",
+    "accepts": "Console, dock, power adapter and both Joy-Con included and working. No Joy-Con drift. Console not banned.",
+    "minCondition": "good",
+    "priceCents": 10100,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "nintendo-switch-lite",
+    "title": "Nintendo Switch Lite",
+    "category": "tech",
+    "description": "A Nintendo Switch Lite handheld console.",
+    "accepts": "Console and charger working, no stick drift, screen not cracked. Console not banned.",
+    "minCondition": "good",
+    "priceCents": 8000,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "ps5-disc",
+    "title": "PlayStation 5 (disc edition)",
+    "category": "tech",
+    "description": "A PS5 with a disc drive and one controller.",
+    "accepts": "Console, controller, power cable and HDMI cable included and working. Signed out of the PlayStation account.",
+    "minCondition": "good",
+    "priceCents": 34300,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "ps5-digital",
+    "title": "PlayStation 5 (digital edition)",
+    "category": "tech",
+    "description": "A PS5 without a disc drive and one controller.",
+    "accepts": "Console, controller, power cable and HDMI cable included and working. Signed out of the PlayStation account.",
+    "minCondition": "good",
+    "priceCents": 31800,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "xbox-series-s",
+    "title": "Xbox Series S (512GB)",
+    "category": "tech",
+    "description": "An Xbox Series S console with 512GB of storage and one controller.",
+    "accepts": "Console, controller, power cable and HDMI cable included and working. Signed out of the Microsoft account.",
+    "minCondition": "good",
+    "priceCents": 21000,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "meta-quest-3",
+    "title": "Meta Quest 3 (512GB) or Quest 3S",
+    "category": "tech",
+    "description": "A Meta Quest 3 or 3S VR headset with controllers.",
+    "accepts": "Headset, both controllers, charger and straps working. No lens scratches. Logged out of the Meta account.",
+    "minCondition": "good",
+    "priceCents": 26200,
+    "quantityWanted": 3
+  },
+  {
+    "slug": "sony-wh-1000xm5",
+    "title": "Sony WH-1000XM5 headphones",
+    "category": "tech",
+    "description": "Sony wireless noise cancelling over-ear headphones.",
+    "accepts": "Noise cancelling and Bluetooth work, ear pads not peeling. Case and cable included.",
+    "minCondition": "good",
+    "priceCents": 10800,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "bose-qc45",
+    "title": "Bose QuietComfort 45 headphones",
+    "category": "tech",
+    "description": "Bose wireless noise cancelling over-ear headphones.",
+    "accepts": "Noise cancelling and Bluetooth work, ear pads not peeling. Case and cable included.",
+    "minCondition": "good",
+    "priceCents": 8400,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "kindle-paperwhite",
+    "title": "Kindle Paperwhite (11th gen)",
+    "category": "tech",
+    "description": "An Amazon Kindle Paperwhite, 11th generation.",
+    "accepts": "Screen has no cracks or deep scratches, charges and connects. Deregistered from the Amazon account.",
+    "minCondition": "good",
+    "priceCents": 5600,
+    "quantityWanted": 5
+  },
+  {
     "slug": "mini-fridge",
     "title": "Mini fridge (3 to 4.5 cu ft)",
     "category": "dorm",
-    "description": "A dorm-size fridge, with or without a freezer shelf.",
-    "accepts": "Gets cold, door seals shut, shelves included, cleaned out with no smell.",
+    "description": "A compact fridge, 3 to 4.5 cubic feet, from a brand like Frigidaire, Galanz or Insignia.",
+    "accepts": "Cools properly and runs quietly. Clean inside with no mold or smell, and shelves and door intact.",
     "minCondition": "good",
-    "priceCents": 4000,
-    "quantityWanted": 10,
-    "isDemo": true
+    "priceCents": 5200,
+    "quantityWanted": 5
   },
   {
     "slug": "microwave",
     "title": "Countertop microwave (700W or more)",
     "category": "dorm",
-    "description": "A small microwave that fits on a dorm shelf or counter.",
-    "accepts": "Heats, turntable included, clean inside, door latches.",
+    "description": "A countertop microwave oven rated 700 watts or higher.",
+    "accepts": "Heats food properly and the turntable spins. Clean inside, door seals and latches.",
     "minCondition": "good",
-    "priceCents": 2000,
-    "quantityWanted": 10,
-    "isDemo": true
-  },
-  {
-    "slug": "box-fan",
-    "title": "Box fan (20 inch)",
-    "category": "dorm",
-    "description": "A standard 20 inch box fan.",
-    "accepts": "All speeds work, grille intact, cord undamaged.",
-    "minCondition": "fair",
-    "priceCents": 800,
-    "isDemo": true
+    "priceCents": 2800,
+    "quantityWanted": 10
   },
   {
     "slug": "desk-lamp",
     "title": "LED desk lamp",
     "category": "dorm",
-    "description": "A desk lamp with an LED light.",
-    "accepts": "Lights up, stays where you position it, cord or charger included.",
+    "description": "An LED desk lamp with an adjustable arm or head.",
+    "accepts": "Lights up on every setting. Arm holds its position and the plug or USB cable is undamaged.",
     "minCondition": "good",
     "priceCents": 500,
-    "isDemo": true
+    "quantityWanted": 10
   },
   {
     "slug": "desk-chair",
     "title": "Rolling desk chair",
     "category": "dorm",
-    "description": "An office-style chair on wheels.",
-    "accepts": "All wheels roll, height lever works, no tears in the seat.",
+    "description": "A rolling office or desk chair that sits level and swivels.",
+    "accepts": "Wheels roll, seat holds height and the back stays upright. No stains, tears, smoke smell, pets or bedbugs.",
     "minCondition": "good",
-    "priceCents": 1500,
-    "quantityWanted": 5,
-    "isDemo": true
+    "priceCents": 1700,
+    "quantityWanted": 10
   },
   {
-    "slug": "monitor-24",
-    "title": "Computer monitor (22 to 27 inch)",
-    "category": "tech",
-    "description": "A flat-panel monitor at 1080p or better.",
-    "accepts": "No cracks, dead lines or bright spots. Stand and power cable included.",
+    "slug": "keurig-k-mini",
+    "title": "Keurig K-Mini or K-Slim coffee maker",
+    "category": "dorm",
+    "description": "A Keurig K-Mini or K-Slim single-serve K-Cup coffee maker.",
+    "accepts": "Brews a full cup and the pod holder punctures cleanly. Clean, with the water tank and drip tray included.",
     "minCondition": "good",
-    "priceCents": 4500,
-    "quantityWanted": 8,
-    "isDemo": true
+    "priceCents": 1500,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "air-fryer",
+    "title": "Air fryer (basket, 4 to 6 qt)",
+    "category": "dorm",
+    "description": "A basket-style air fryer in the 4 to 6 quart range, such as Ninja, Cosori or Instant.",
+    "accepts": "Heats and the fan runs. Basket and crisper plate included, clean with no flaking non-stick coating.",
+    "minCondition": "good",
+    "priceCents": 2800,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "electric-kettle",
+    "title": "Electric kettle",
+    "category": "dorm",
+    "description": "A cordless electric kettle that boils water and switches itself off.",
+    "accepts": "Boils and auto shut-off works. Clean inside with no limescale buildup, and base included.",
+    "minCondition": "good",
+    "priceCents": 1000,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "tv-32-43",
+    "title": "Smart TV (32 to 43 inch)",
+    "category": "tech",
+    "description": "A smart TV from 32 to 43 inches, such as TCL, Roku, Insignia or Hisense.",
+    "accepts": "No cracks, dead lines or bright spots. Stand or wall bracket, remote and power cable included.",
+    "minCondition": "good",
+    "priceCents": 4900,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "storage-drawers",
+    "title": "3-drawer plastic storage unit",
+    "category": "dorm",
+    "description": "A 3-drawer plastic storage cart or tower, such as Sterilite or IRIS.",
+    "accepts": "No cracked drawers and the frame stays square. Clean, with all drawers and wheels (if any) included.",
+    "minCondition": "fair",
+    "priceCents": 700,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "area-rug-5x7",
+    "title": "Area rug (5x7)",
+    "category": "dorm",
+    "description": "A 5 by 7 foot area rug.",
+    "accepts": "No stains, burns, pet smell or fraying. Lies flat and the backing is intact.",
+    "minCondition": "fair",
+    "priceCents": 2400,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "futon",
+    "title": "Futon with mattress",
+    "category": "dorm",
+    "description": "A futon frame with its mattress that works as both couch and bed.",
+    "accepts": "Frame is sturdy and folds both ways. Mattress has no stains, tears, smoke smell, pets or bedbugs.",
+    "minCondition": "good",
+    "priceCents": 5900,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "clothes-steamer",
+    "title": "Handheld garment steamer",
+    "category": "dorm",
+    "description": "A handheld steamer for removing wrinkles from clothes.",
+    "accepts": "Heats up and produces steam. Water tank is clean, cord and cap are intact.",
+    "minCondition": "good",
+    "priceCents": 1000,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "eno-hammock",
+    "title": "ENO DoubleNest hammock",
+    "category": "other",
+    "description": "An ENO DoubleNest hammock.",
+    "accepts": "No rips, holes or frayed seams. Clean, with carabiners or straps if they came with it.",
+    "minCondition": "good",
+    "priceCents": 3500,
+    "quantityWanted": 10
   },
   {
     "slug": "ti-84-plus",
     "title": "TI-84 Plus calculator",
     "category": "tech",
-    "description": "Any TI-84 Plus model, including the CE color version.",
-    "accepts": "Turns on, all keys work, screen clear, cover included.",
+    "description": "TI-84 Plus (non-color) graphing calculator in working condition.",
+    "accepts": "Screen works with no dead lines. Batteries included.",
+    "minCondition": "good",
+    "priceCents": 2800,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "ti-84-plus-ce",
+    "title": "TI-84 Plus CE calculator",
+    "category": "tech",
+    "description": "TI-84 Plus CE color rechargeable graphing calculator in working condition.",
+    "accepts": "Screen works with no dead lines. Charging cable included.",
+    "minCondition": "good",
+    "priceCents": 3500,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "ti-36x-pro",
+    "title": "TI-36X Pro calculator",
+    "category": "tech",
+    "description": "TI-36X Pro scientific calculator in working condition.",
+    "accepts": "Screen works with no dead lines. Buttons all respond.",
+    "minCondition": "good",
+    "priceCents": 500,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "littmann-classic-iii",
+    "title": "Littmann Classic III stethoscope",
+    "category": "other",
+    "description": "3M Littmann Classic III stethoscope for nursing and pre-med students.",
+    "accepts": "Both sides work and the ear tips and diaphragm are intact. No cracked tubing.",
+    "minCondition": "good",
+    "priceCents": 4200,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "backpack-north-face",
+    "title": "The North Face backpack",
+    "category": "accessories",
+    "description": "The North Face backpack such as a Borealis, Jester or Recon in good condition.",
+    "accepts": "Zippers all work and straps are intact. No big rips or heavy stains.",
+    "minCondition": "good",
+    "priceCents": 2400,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "stewart-calculus",
+    "title": "Stewart Calculus Early Transcendentals",
+    "category": "books",
+    "description": "James Stewart, Calculus: Early Transcendentals, 9th edition, print copy.",
+    "accepts": "No missing pages or water damage. Highlighting is fine. Access codes are not included or needed.",
+    "minCondition": "good",
+    "priceCents": 5900,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "dyson-airwrap",
+    "title": "Dyson Airwrap multi-styler",
+    "category": "tech",
+    "description": "Dyson Airwrap complete or multi-styler hair tool with attachments.",
+    "accepts": "Works fully and includes the attachments shown. We check authenticity at the meetup and may turn down items we can't verify.",
+    "minCondition": "good",
+    "priceCents": 18200,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "dyson-supersonic",
+    "title": "Dyson Supersonic hair dryer",
+    "category": "tech",
+    "description": "Dyson Supersonic hair dryer in working order.",
+    "accepts": "Works fully, heats and blows normally. We check authenticity at the meetup and may turn down items we can't verify.",
+    "minCondition": "good",
+    "priceCents": 10500,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "shark-flexstyle",
+    "title": "Shark FlexStyle air styler",
+    "category": "tech",
+    "description": "Shark FlexStyle air styling and drying system with attachments.",
+    "accepts": "Works fully and includes the main attachments. Any model (HD430, HD435, etc.).",
+    "minCondition": "good",
+    "priceCents": 8000,
+    "quantityWanted": 5
+  },
+  {
+    "slug": "lululemon-align-leggings",
+    "title": "Lululemon Align leggings",
+    "category": "clothing",
+    "description": "Lululemon Align high-rise leggings in any length.",
+    "accepts": "Any size, clean, no stains, holes or pilling. We check authenticity at the meetup and may turn down items we can't verify.",
+    "minCondition": "like_new",
+    "priceCents": 2800,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "lululemon-scuba-hoodie",
+    "title": "Lululemon Scuba hoodie",
+    "category": "clothing",
+    "description": "Lululemon Scuba half-zip or full-zip hoodie.",
+    "accepts": "Any size, clean, no stains, holes, pilling or heavy wear. We check authenticity at the meetup and may turn down items we can't verify.",
+    "minCondition": "good",
+    "priceCents": 4200,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "lululemon-belt-bag",
+    "title": "Lululemon Everywhere Belt Bag",
+    "category": "accessories",
+    "description": "Lululemon Everywhere Belt Bag, 1L size.",
+    "accepts": "Clean inside and out, zipper and strap work, no tears. We check authenticity at the meetup and may turn down items we can't verify.",
+    "minCondition": "good",
+    "priceCents": 1900,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "ugg-tasman",
+    "title": "UGG Tasman slippers",
+    "category": "shoes",
+    "description": "UGG Tasman slip-on slippers in chestnut, black or similar.",
+    "accepts": "Any size, clean, no stains, flat or matted fur or sole separation. We check authenticity at the meetup and may turn down items we can't verify.",
+    "minCondition": "good",
+    "priceCents": 3800,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "ugg-classic-mini",
+    "title": "UGG Classic Mini boots",
+    "category": "shoes",
+    "description": "UGG Classic Mini or Ultra Mini ankle boots.",
+    "accepts": "Any size, clean, no stains, flat fur, or sole separation. We check authenticity at the meetup and may turn down items we can't verify.",
     "minCondition": "good",
     "priceCents": 4500,
-    "isDemo": true
+    "quantityWanted": 10
   },
   {
-    "slug": "airpods-pro",
-    "title": "AirPods Pro with case",
-    "category": "tech",
-    "description": "Apple AirPods Pro with the charging case.",
-    "accepts": "Both buds and the case charge and play. Signed out of Find My before you hand them over.",
-    "minCondition": "like_new",
-    "priceCents": 7000,
-    "quantityWanted": 5,
-    "isDemo": true
-  },
-  {
-    "slug": "mechanical-keyboard",
-    "title": "Mechanical keyboard",
-    "category": "tech",
-    "description": "Any brand-name mechanical keyboard, wired or wireless.",
-    "accepts": "Every key registers, all keycaps present, cable or receiver included.",
+    "slug": "birkenstock-boston",
+    "title": "Birkenstock Boston suede clogs",
+    "category": "shoes",
+    "description": "Birkenstock Boston suede clogs.",
+    "accepts": "Any size, clean, suede not badly stained or worn through, footbed not cracked. No sole separation.",
     "minCondition": "good",
-    "priceCents": 2000,
-    "isDemo": true
+    "priceCents": 4900,
+    "quantityWanted": 10
   },
   {
-    "slug": "scientific-calculator",
-    "title": "Scientific calculator",
-    "category": "books",
-    "description": "A non-graphing scientific calculator for class and exams.",
-    "accepts": "Turns on and all keys work.",
-    "minCondition": "fair",
-    "priceCents": 400,
-    "isDemo": true
-  },
-  {
-    "slug": "intro-economics-textbook",
-    "title": "Intro economics textbook (current edition)",
-    "category": "books",
-    "description": "The current edition of an introductory micro or macro economics textbook.",
-    "accepts": "All pages present, binding intact, little or no highlighting.",
+    "slug": "birkenstock-arizona",
+    "title": "Birkenstock Arizona sandals",
+    "category": "shoes",
+    "description": "Birkenstock Arizona two-strap sandals.",
+    "accepts": "Any size, clean, straps intact, footbed not cracked. No sole separation.",
     "minCondition": "good",
-    "priceCents": 2500,
-    "quantityWanted": 6,
-    "isDemo": true
+    "priceCents": 2800,
+    "quantityWanted": 10
   },
   {
-    "slug": "bike-u-lock",
-    "title": "Bike U-lock with key",
+    "slug": "longchamp-le-pliage",
+    "title": "Longchamp Le Pliage tote (large)",
     "category": "accessories",
-    "description": "A hardened steel U-lock.",
-    "accepts": "Locks and unlocks smoothly, at least one key included, no cut marks.",
+    "description": "Longchamp Le Pliage large nylon tote bag.",
+    "accepts": "Clean, no tears, frays or peeling; zipper and handles work. We check authenticity at the meetup and may turn down items we can't verify.",
     "minCondition": "good",
-    "priceCents": 1200,
-    "isDemo": true
+    "priceCents": 4500,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "stanley-quencher-40",
+    "title": "Stanley Quencher 40 oz tumbler",
+    "category": "accessories",
+    "description": "Stanley Quencher H2.0 FlowState 40 oz tumbler.",
+    "accepts": "Clean, lid and straw included, no major dents or peeling paint.",
+    "minCondition": "good",
+    "priceCents": 1700,
+    "quantityWanted": 10
+  },
+  {
+    "slug": "kendra-scott-necklace",
+    "title": "Kendra Scott Elisa necklace",
+    "category": "jewelry",
+    "description": "Kendra Scott Elisa pendant necklace in gold or silver.",
+    "accepts": "Clean, stone not chipped, plating not worn off. We check authenticity at the meetup and may turn down items we can't verify.",
+    "minCondition": "good",
+    "priceCents": 2100,
+    "quantityWanted": 10
   }
 ]
