@@ -1,9 +1,10 @@
 /**
- * Profile tab. Signed-out: sign-in CTA. Signed-in: a compact header (picture
+ * Profile screen, opened by the account icon in each tab's top corner.
+ * Signed-out: sign-in CTA. Signed-in: a compact header (picture
  * with name and badges beside it, bio, follower counts, one "Edit profile &
  * settings" entry point), the trust block, a "Saved (N)" row, your Listings /
  * Posts (ProfileContent), the private Meetups & messages link, a "Send us
- * recommendations" email row, "Dibbs offer requests" (plus the staff queue for the buying team), a moderator
+ * recommendations" email row, "My bounties" (plus "Bounties (staff)" for the buying team), a moderator
  * link when applicable, and (dev builds only) a "Switch test user" panel for
  * the three seeded identities in CONTRACT.md. Sign out and Close account live
  * in Settings.

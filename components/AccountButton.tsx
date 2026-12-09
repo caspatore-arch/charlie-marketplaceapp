@@ -32,7 +32,7 @@ export function AccountButton() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={total > 0 ? `Profile, ${total} item${total === 1 ? '' : 's'} need attention` : 'Profile'}
+      accessibilityLabel={total > 0 ? `Profile, ${total} ${total === 1 ? 'item needs' : 'items need'} attention` : 'Profile'}
       onPress={() => router.navigate('/profile')}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
