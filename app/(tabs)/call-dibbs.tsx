@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { RefetchBanner } from '@/components/ui/RefetchBanner';
 import { RequestRow } from '@/components/dibbs/RequestRow';
+import { AccountButton } from '@/components/AccountButton';
 import { space } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
@@ -28,9 +29,12 @@ export default function CallDibbsScreen() {
   const header = (
     <View style={styles.header}>
       {query.isError && query.data ? <RefetchBanner onRetry={() => query.refetch()} /> : null}
-      <Text variant="title" accessibilityRole="header">
-        Call Dibbs
-      </Text>
+      <View style={styles.titleRow}>
+        <Text variant="title" accessibilityRole="header" style={styles.title}>
+          Call Dibbs
+        </Text>
+        <AccountButton />
+      </View>
       <Text variant="body" color="inkMuted">
         Send photos of something you want to sell, and the Dibbs team can send you an estimate. Nothing is posted
         publicly, and you can say no at any point.
@@ -73,5 +77,7 @@ export default function CallDibbsScreen() {
 const styles = StyleSheet.create({
   list: { padding: space.lg, paddingBottom: space.huge, gap: space.md },
   header: { gap: space.md },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  title: { flex: 1 },
   listTitle: { marginTop: space.md },
 });

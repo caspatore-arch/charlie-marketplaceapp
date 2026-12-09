@@ -24,6 +24,7 @@ import { PostComposer } from '@/components/community/PostComposer';
 import { PostReportSheet } from '@/components/community/PostReportSheet';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
+import { AccountButton } from '@/components/AccountButton';
 import { confirmAction } from '@/utils/confirm';
 import { colors, space } from '@/constants/theme';
 import type { CommunityPost, CommunityPostKind } from '@/types';
@@ -38,6 +39,9 @@ export default function CommunityScreen() {
   if (status === 'loading') {
     return (
       <Screen>
+        <View style={styles.corner}>
+          <AccountButton />
+        </View>
         <View style={styles.skeletons}>
           <Skeleton height={32} width={160} />
           <Skeleton height={110} />
@@ -50,6 +54,9 @@ export default function CommunityScreen() {
   if (status === 'signedOut') {
     return (
       <Screen>
+        <View style={styles.corner}>
+          <AccountButton />
+        </View>
         <EmptyState
           icon={<Users size={40} color={colors.inkFaint} />}
           title="Sign in to join your campus community"
@@ -219,6 +226,7 @@ function SignedInCommunity({ onOpenInbox }: { onOpenInbox: () => void }) {
             </View>
           ) : null}
         </Pressable>
+        <AccountButton />
       </View>
 
       <FlatList
@@ -315,6 +323,7 @@ function SignedInCommunity({ onOpenInbox }: { onOpenInbox: () => void }) {
 
 const styles = StyleSheet.create({
   skeletons: { gap: space.md, padding: space.lg },
+  corner: { alignItems: 'flex-end', paddingTop: space.sm },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

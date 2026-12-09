@@ -20,6 +20,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { FeedListingCard } from '@/components/browse/FeedListingCard';
 import { EmptyFeedSell } from '@/components/browse/EmptyFeedSell';
 import { BountiesBrowseCard } from '@/components/bounties/BountiesBrowseCard';
+import { AccountButton } from '@/components/AccountButton';
 import { FilterBar, type BrowseSort, type CategoryFilter } from '@/components/browse/FilterBar';
 import { SearchBar } from '@/components/browse/SearchBar';
 import { PriceFilterSheet } from '@/components/browse/PriceFilterSheet';
@@ -305,6 +306,7 @@ export default function BrowseScreen() {
             <LayoutGrid size={20} color={colors.ink} />
           )}
         </Pressable>
+        <AccountButton />
       </View>
       <View style={styles.filterWrap}>
         <FilterBar

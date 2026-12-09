@@ -1,51 +1,26 @@
 /**
- * Bottom tabs: Browse · Sell · Call Dibbs · Bounties · Community · Profile.
- * Call Dibbs (ask the team for an offer) and Bounties (posted prices) are the
- * two ways to sell to Dibbs. Sell doesn't render its own
- * screen — pressing it opens /listing/new as a modal instead (intercepted via
- * the tabPress listener below); app/(tabs)/sell.tsx is a trivial redirect
- * kept only so the route exists for typed-routes/deep-links.
+ * Bottom tabs: Browse · Sell · Call Dibbs · Bounties · Community. Call Dibbs
+ * (ask the team for an offer) and Bounties (posted prices) are the two ways to
+ * sell to Dibbs. Sell doesn't render its own screen — pressing it opens
+ * /listing/new as a modal instead (intercepted via the tabPress listener
+ * below); app/(tabs)/sell.tsx is a trivial redirect kept only so the route
+ * exists for typed-routes/deep-links.
  *
- * The Profile tab carries a badge = unread conversations + actionable
- * reservations + pending offers received (capped at "9+" for display), polled
- * every ~15s while signed in (never while signed out). Messaging lives at
- * /inbox ("Meetups & messages"), linked from Profile and Community.
+ * Profile is a screen in this group but not in the bar: the account icon in each
+ * tab's top corner (components/AccountButton) opens it and carries its badge.
  */
 import React from 'react';
-import { Platform, StyleSheet, Text as RNText, View, useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { Redirect, Tabs, useRouter } from 'expo-router';
-import { Search, PlusCircle, Users, User, Send, CircleDollarSign } from 'lucide-react-native';
+import { Search, PlusCircle, Users, Send, CircleDollarSign } from 'lucide-react-native';
 import { colors, breakpoints, maxContentWidth } from '@/constants/theme';
-import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/useAuth';
-
-const UNREAD_POLL_MS = 15_000;
 
 export default function TabsLayout() {
   const router = useRouter();
   const { status } = useAuth();
-  const signedIn = status === 'signedIn';
   const { width } = useWindowDimensions();
   const isDesktop = width >= breakpoints.lg;
-
-  const unreadTotalQuery = trpc.conversation.unreadTotal.useQuery(undefined, {
-    refetchInterval: signedIn ? UNREAD_POLL_MS : false,
-    enabled: signedIn,
-  });
-
-  const pendingOffersQuery = trpc.offer.mine.useQuery(
-    { role: 'seller' },
-    { refetchInterval: signedIn ? UNREAD_POLL_MS : false, enabled: signedIn },
-  );
-  const pendingOffers = signedIn
-    ? (pendingOffersQuery.data ?? []).filter((o) => o.status === 'pending').length
-    : 0;
-
-  const total = signedIn
-    ? (unreadTotalQuery.data?.conversations ?? 0) +
-      (unreadTotalQuery.data?.actionableReservations ?? 0) +
-      pendingOffers
-    : 0;
 
   // On the website the front door is the create-account / log-in page, so a
   // signed-out visitor to trydibbs.com lands there rather than in the feed.
@@ -59,10 +34,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.inkFaint,
-        // Six tabs leave about 62pt each on a 375pt phone. The built-in 5pt
-        // side padding on each tab leaves too little for "Community", so labels
-        // may extend into it. The line height keeps the "y" from being cut off.
-        tabBarLabelStyle: { minWidth: 60, textAlign: 'center', lineHeight: 13, flexShrink: 0 },
+        // Without a set line height the web build cuts off the "y" in "Community".
+        tabBarLabelStyle: { lineHeight: 13, flexShrink: 0 },
         // On desktop the bar is capped to the content column's width so it
         // lines up with the grid above it. It stays a bottom bar — turning it
         // into a sidebar is a design decision nobody has made.
@@ -124,44 +97,8 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Users color={color} size={size} />,
         }}
       />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <View>
-              <User color={color} size={size} />
-              {total > 0 ? (
-                <View style={styles.badge}>
-                  <RNText style={styles.badgeText}>{total > 9 ? '9+' : total}</RNText>
-                </View>
-              ) : null}
-            </View>
-          ),
-          tabBarAccessibilityLabel:
-            total > 0 ? `Profile, ${total} item${total === 1 ? '' : 's'} need attention` : 'Profile',
-        }}
-      />
+      {/* Opened by the corner account icon, so it has no button in the bar. */}
+      <Tabs.Screen name="profile" options={{ href: null }} />
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: -8,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    paddingHorizontal: 3,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: '700',
-  },
-});

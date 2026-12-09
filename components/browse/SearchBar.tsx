@@ -63,6 +63,9 @@ const styles = StyleSheet.create({
   leadingIcon: { marginRight: space.sm },
   input: {
     flex: 1,
+    // A web input won't shrink below its default width otherwise, and squeezes
+    // the search icon out when the row is narrow.
+    minWidth: 0,
     fontSize: 16,
     color: colors.ink,
     paddingVertical: space.sm,

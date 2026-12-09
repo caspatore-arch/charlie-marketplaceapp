@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { RefetchBanner } from '@/components/ui/RefetchBanner';
 import { DemoBadge } from '@/components/DemoBadge';
+import { AccountButton } from '@/components/AccountButton';
 import { AskDibbsCard } from '@/components/bounties/AskDibbsCard';
 import { PAYMENT_RULE, type BountySummary } from '@/components/bounties/copy';
 import { CATEGORIES, CATEGORY_LABELS, CONDITION_LABELS, DEFAULT_CAMPUS_SLUG, type Category } from '@/constants/campus';
@@ -51,9 +52,12 @@ export default function BountiesScreen() {
   const header = (
     <View style={styles.header}>
       {query.isError && query.data ? <RefetchBanner onRetry={() => query.refetch()} /> : null}
-      <Text variant="title" accessibilityRole="header">
-        Dibbs will pay for these
-      </Text>
+      <View style={styles.titleRow}>
+        <Text variant="title" accessibilityRole="header" style={styles.title}>
+          Dibbs will pay for these
+        </Text>
+        <AccountButton />
+      </View>
       <Text variant="bodySm" color="inkMuted">
         {`Have one? Book a time to meet our team on campus. ${PAYMENT_RULE}`}
       </Text>
@@ -175,6 +179,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   skeletons: { gap: space.md },
   empty: { gap: space.md },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  title: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 88 },
   image: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
   info: { flex: 1, gap: space.xs },
