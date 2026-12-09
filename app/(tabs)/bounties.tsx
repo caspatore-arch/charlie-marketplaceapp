@@ -1,10 +1,11 @@
 /**
- * Bounties (route `/bounties`): what Dibbs will pay for specific items on this
- * campus. Public; booking one needs a verified account.
+ * Bounties tab (route `/bounties`): what Dibbs will pay for specific items on
+ * this campus. Booking one needs a verified account. Anything without a posted
+ * price goes to the Call Dibbs tab through the pinned card.
  */
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -17,6 +18,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { RefetchBanner } from '@/components/ui/RefetchBanner';
 import { DemoBadge } from '@/components/DemoBadge';
+import { AskDibbsCard } from '@/components/bounties/AskDibbsCard';
 import { PAYMENT_RULE, type BountySummary } from '@/components/bounties/copy';
 import { CATEGORIES, CATEGORY_LABELS, CONDITION_LABELS, DEFAULT_CAMPUS_SLUG, type Category } from '@/constants/campus';
 import { colors, radius, space } from '@/constants/theme';
@@ -69,12 +71,12 @@ export default function BountiesScreen() {
           <Chip key={c} label={CATEGORY_LABELS[c]} selected={category === c} onPress={() => setCategory(c)} />
         ))}
       </View>
+      <AskDibbsCard />
     </View>
   );
 
   return (
     <Screen padded={false}>
-      <Stack.Screen options={{ title: 'Bounties' }} />
       <FlatList
         data={query.data ?? []}
         keyExtractor={(b) => b.id}
@@ -99,24 +101,27 @@ export default function BountiesScreen() {
               <Skeleton height={88} />
             </View>
           ) : (
-            <EmptyState
-              title={filtered ? 'No bounties match' : 'No bounties right now'}
-              body={
-                filtered
-                  ? 'Try another search or category.'
-                  : 'When Dibbs is looking to buy something, it shows up here with the price.'
-              }
-              actionLabel={filtered ? 'Show all' : undefined}
-              onAction={
-                filtered
-                  ? () => {
-                      setCategory('all');
-                      setSearchInput('');
-                      setSearch('');
-                    }
-                  : undefined
-              }
-            />
+            <View style={styles.empty}>
+              <EmptyState
+                title={filtered ? 'No bounties match' : 'No bounties right now'}
+                body={
+                  filtered
+                    ? 'Try another search or category.'
+                    : 'When Dibbs is looking to buy something, it shows up here with the price.'
+                }
+                actionLabel={filtered ? 'Show all' : undefined}
+                onAction={
+                  filtered
+                    ? () => {
+                        setCategory('all');
+                        setSearchInput('');
+                        setSearch('');
+                      }
+                    : undefined
+                }
+              />
+              {filtered ? <AskDibbsCard /> : null}
+            </View>
           )
         }
         renderItem={({ item }) => (
@@ -169,6 +174,7 @@ const styles = StyleSheet.create({
   header: { gap: space.md, marginBottom: space.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   skeletons: { gap: space.md },
+  empty: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 88 },
   image: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
   info: { flex: 1, gap: space.xs },

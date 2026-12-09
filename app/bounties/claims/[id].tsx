@@ -133,7 +133,7 @@ export default function BountyClaimScreen() {
         )
       ) : null}
       {c.status !== 'booked' ? (
-        <Button title="See other bounties" variant="secondary" onPress={() => router.push('/bounties')} />
+        <Button title="See other bounties" variant="secondary" onPress={() => router.dismissTo('/bounties')} />
       ) : null}
     </Screen>
   );

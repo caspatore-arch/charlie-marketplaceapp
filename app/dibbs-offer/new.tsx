@@ -134,7 +134,7 @@ export default function NewDibbsOfferScreen() {
   if (user && user.postingStatus === 'blocked') {
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Get a Dibbs offer', headerLeft: closeButton }} />
+        <Stack.Screen options={{ title: 'Call Dibbs', headerLeft: closeButton }} />
         <View style={styles.gate}>
           <Text variant="title">You can’t sell right now</Text>
           <Text variant="body" color="inkMuted">
@@ -148,7 +148,7 @@ export default function NewDibbsOfferScreen() {
   if (user && !user.canPost) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Get a Dibbs offer', headerLeft: closeButton }} />
+        <Stack.Screen options={{ title: 'Call Dibbs', headerLeft: closeButton }} />
         <View style={styles.gate}>
           <Text variant="title">Verify your campus email first</Text>
           <Text variant="body" color="inkMuted">
@@ -202,7 +202,7 @@ export default function NewDibbsOfferScreen() {
   if (listingId && listingQuery.isError) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Get a Dibbs offer', headerLeft: closeButton }} />
+        <Stack.Screen options={{ title: 'Call Dibbs', headerLeft: closeButton }} />
         <ErrorState message={listingQuery.error.message} onRetry={() => listingQuery.refetch()} />
       </Screen>
     );
@@ -210,7 +210,7 @@ export default function NewDibbsOfferScreen() {
   if (listingId && listingQuery.isPending) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Get a Dibbs offer', headerLeft: closeButton }} />
+        <Stack.Screen options={{ title: 'Call Dibbs', headerLeft: closeButton }} />
         <View style={styles.gap}>
           <Skeleton height={72} />
           <Skeleton height={160} />
@@ -228,7 +228,7 @@ export default function NewDibbsOfferScreen() {
     <Screen padded={false}>
       <Stack.Screen
         options={{
-          title: 'Get a Dibbs offer',
+          title: 'Call Dibbs',
           gestureEnabled: !dirty && !createMutation.isPending,
           headerLeft: closeButton,
         }}

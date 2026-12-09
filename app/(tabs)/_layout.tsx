@@ -1,5 +1,7 @@
 /**
- * Bottom tabs: Browse · Sell · Community · Profile. Sell doesn't render its own
+ * Bottom tabs: Browse · Sell · Call Dibbs · Bounties · Community · Profile.
+ * Call Dibbs (ask the team for an offer) and Bounties (posted prices) are the
+ * two ways to sell to Dibbs. Sell doesn't render its own
  * screen — pressing it opens /listing/new as a modal instead (intercepted via
  * the tabPress listener below); app/(tabs)/sell.tsx is a trivial redirect
  * kept only so the route exists for typed-routes/deep-links.
@@ -12,7 +14,7 @@
 import React from 'react';
 import { Platform, StyleSheet, Text as RNText, View, useWindowDimensions } from 'react-native';
 import { Redirect, Tabs, useRouter } from 'expo-router';
-import { Search, PlusCircle, Users, User } from 'lucide-react-native';
+import { Search, PlusCircle, Users, User, Send, CircleDollarSign } from 'lucide-react-native';
 import { colors, breakpoints, maxContentWidth } from '@/constants/theme';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/hooks/useAuth';
@@ -95,6 +97,20 @@ export default function TabsLayout() {
             e.preventDefault();
             router.push('/listing/new');
           },
+        }}
+      />
+      <Tabs.Screen
+        name="call-dibbs"
+        options={{
+          title: 'Call Dibbs',
+          tabBarIcon: ({ color, size }) => <Send color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="bounties"
+        options={{
+          title: 'Bounties',
+          tabBarIcon: ({ color, size }) => <CircleDollarSign color={color} size={size} />,
         }}
       />
       <Tabs.Screen

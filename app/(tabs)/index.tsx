@@ -344,7 +344,10 @@ export default function BrowseScreen() {
           ? "The Archive: listings past their 24 hours. They're still here: pick a time and place, and the seller accepts or declines."
           : "Buy and sell the same day. Get cash for things you don't use, or buy something at a college discount."}
       </Text>
-      {archived ? null : <BountiesBrowseCard />}
+      {/* The empty live feed has its own Bounties prompt, so don't show two. */}
+      {archived || (feedQuery.isSuccess && items.length === 0 && !hasSearch && !filtersActive) ? null : (
+        <BountiesBrowseCard />
+      )}
       {feedQuery.isError && items.length > 0 ? <RefetchBanner onRetry={() => feedQuery.refetch()} /> : null}
     </View>
   );
@@ -457,7 +460,7 @@ export default function BrowseScreen() {
         }
         ListEmptyComponent={
           <View style={styles.padHorizontal}>
-            {/* Empty live feed: point people at selling, Dibbs offer first. */}
+            {/* Empty live feed: point people at selling, Bounties first. */}
             {!hasSearch && !filtersActive && !archived ? (
               <EmptyFeedSell onSeeArchive={() => setArchived(true)} />
             ) : (

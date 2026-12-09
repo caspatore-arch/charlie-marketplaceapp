@@ -22,7 +22,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
-import { ChevronRight, CircleDollarSign, Layers, Send, Tag } from 'lucide-react-native';
+import { ChevronRight, Layers, Send, Tag } from 'lucide-react-native';
 import { Text } from '@/components/ui/Text';
 import { Card } from '@/components/ui/Card';
 import { CampusEmailVerify } from '@/components/auth/CampusEmailVerify';
@@ -119,7 +119,7 @@ export default function NewListingScreen() {
         const why = err instanceof Error && err.message ? ` ${err.message}` : '';
         noteThen(
           'Your listing is live',
-          `The Dibbs offer request didn’t go through.${why} You can send it again from Profile, under Dibbs offer requests.`,
+          `Your Call Dibbs request didn’t go through.${why} You can send it again from the Call Dibbs tab.`,
           celebrate,
         );
       }
@@ -225,15 +225,15 @@ export default function NewListingScreen() {
           <ChevronRight size={20} color={colors.inkFaint} />
         </Card>
         <Card
-          onPress={() => router.replace('/dibbs-offer/new')}
+          onPress={() => router.dismissTo('/call-dibbs')}
           style={styles.choiceCard}
-          accessibilityLabel="Get a Dibbs offer. Send photos privately to the Dibbs team for an estimate. Nothing is posted publicly."
+          accessibilityLabel="Call Dibbs. Send photos privately to the Dibbs team for an estimate. Nothing is posted publicly."
         >
           <View style={styles.choiceIcon}>
             <Send size={22} color={colors.accentInk} />
           </View>
           <View style={styles.choiceText}>
-            <Text variant="heading">Get a Dibbs offer</Text>
+            <Text variant="heading">Call Dibbs</Text>
             <Text variant="bodySm" color="inkMuted">
               Send photos privately to the Dibbs team and get an estimate. Nothing is posted publicly, and you can say
               no at any point.
@@ -257,22 +257,6 @@ export default function NewListingScreen() {
             <Text variant="bodySm" color="inkMuted">
               List it for everyone and also get a private Dibbs estimate. Once a meetup is confirmed either way, the
               other goes on hold, since it&apos;s the same item.
-            </Text>
-          </View>
-          <ChevronRight size={20} color={colors.inkFaint} />
-        </Card>
-        <Card
-          onPress={() => router.replace('/bounties')}
-          style={styles.choiceCard}
-          accessibilityLabel="Sell to a bounty. See the prices Dibbs will pay for specific items, then book a time to meet."
-        >
-          <View style={styles.choiceIcon}>
-            <CircleDollarSign size={22} color={colors.accentInk} />
-          </View>
-          <View style={styles.choiceText}>
-            <Text variant="heading">Sell to a bounty</Text>
-            <Text variant="bodySm" color="inkMuted">
-              See the prices Dibbs will pay for specific items. If you have one, book a time to meet our team.
             </Text>
           </View>
           <ChevronRight size={20} color={colors.inkFaint} />

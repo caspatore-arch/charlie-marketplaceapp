@@ -1,14 +1,14 @@
 /**
  * What Browse shows when the live feed is empty (no search, no filters, not
  * the Archive). An empty feed is the moment to turn a buyer into a seller, so
- * it offers the two ways to sell, with the Dibbs offer first: send photos to
- * the Dibbs team, or list it on the marketplace. The Archive link stays, since
+ * it offers the two ways to sell, with Bounties first: sell to Dibbs at a
+ * posted price (or Call Dibbs for anything else), or list it on the marketplace. The Archive link stays, since
  * older listings can still be bought there.
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, Send, Tag } from 'lucide-react-native';
+import { ChevronRight, CircleDollarSign, Tag } from 'lucide-react-native';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { TextLink } from '@/components/ui/TextLink';
@@ -27,18 +27,17 @@ export function EmptyFeedSell({ onSeeArchive }: { onSeeArchive: () => void }) {
       </Text>
 
       <Card
-        onPress={() => router.push('/dibbs-offer/new')}
+        onPress={() => router.navigate('/bounties')}
         style={[styles.choice, styles.choiceFirst]}
-        accessibilityLabel="Get a Dibbs offer. Send a photo to the Dibbs team and get an offer, within an hour during team hours. Nothing is posted publicly."
+        accessibilityLabel="Bounties. See the prices Dibbs will pay for specific items. If yours isn’t listed, you can call Dibbs for an offer."
       >
         <View style={styles.icon}>
-          <Send size={22} color={colors.accentInk} />
+          <CircleDollarSign size={22} color={colors.accentInk} />
         </View>
         <View style={styles.text}>
-          <Text variant="heading">Get a Dibbs offer</Text>
+          <Text variant="heading">Bounties</Text>
           <Text variant="bodySm" color="inkMuted">
-            Send a photo to the Dibbs team and get an offer, within an hour during team hours. Nothing is posted
-            publicly.
+            See the prices Dibbs will pay for specific items. If yours isn’t listed, you can call Dibbs for an offer.
           </Text>
         </View>
         <ChevronRight size={20} color={colors.inkFaint} />

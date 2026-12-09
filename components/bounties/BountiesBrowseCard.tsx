@@ -1,4 +1,4 @@
-/** Browse header card pointing sellers at the bounties page. */
+/** Browse header card pointing sellers at the Bounties tab. */
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,7 +12,7 @@ export function BountiesBrowseCard() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Bounties. See the prices Dibbs will pay for specific items."
-      onPress={() => router.push('/bounties')}
+      onPress={() => router.navigate('/bounties')}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <CircleDollarSign size={22} color={colors.accentInk} />

@@ -20,7 +20,6 @@ import { RefetchBanner } from '@/components/ui/RefetchBanner';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { SavedLinkRow } from '@/components/profile/SavedLinkRow';
 import { RecommendationsRow } from '@/components/profile/RecommendationsRow';
-import { DibbsOfferLinkRows } from '@/components/dibbs/DibbsOfferLinkRows';
 import { BountyLinkRows } from '@/components/bounties/BountyLinkRows';
 import { InboxLinkRow } from '@/components/inbox/InboxLinkRow';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
@@ -157,7 +156,6 @@ function SignedInProfile({
         </Text>
       </View>
 
-      <DibbsOfferLinkRows />
       <BountyLinkRows />
 
       <RecommendationsRow />
