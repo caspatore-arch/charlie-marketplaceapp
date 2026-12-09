@@ -3,6 +3,7 @@ import type { Db } from '../db/client';
 import { bookingEmails, campuses, listings, meetupSpots, reservations, users } from '../db/schema';
 import { emailProvider } from './provider';
 import { env } from '../env';
+import { unrefTimer } from '../unref';
 
 /** Run inside the booking transaction, so a committed booking always has its queue rows. */
 export async function enqueueBookingEmails(db: Db, reservation: typeof reservations.$inferSelect) {
@@ -56,5 +57,5 @@ export async function dispatchBookingEmails(db: Db, now = new Date()) {
 export function startBookingEmailDispatcher(db: Db) {
   if (env.nodeEnv === 'test') return;
   const timer = setInterval(() => { void dispatchBookingEmails(db).catch(() => console.error('[email] dispatcher failed')); }, 30_000);
-  timer.unref?.();
+  unrefTimer(timer);
 }

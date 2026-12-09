@@ -33,6 +33,7 @@ import { env } from '../env';
 import { notifyUsers } from '../notifications/send';
 import { getPrivate } from './media';
 import { estimateLabel, moneyLabel } from './rules';
+import { unrefTimer } from '../unref';
 
 export type TeamKind = 'new_request' | 'info_provided' | 'meetup_proposed';
 export type SellerEmailKind = 'estimate' | 'needs_info' | 'declined' | 'meetup_proposed' | 'meetup_confirmed';
@@ -312,5 +313,5 @@ export function startDibbsEmailDispatcher(db: Db) {
   const timer = setInterval(() => {
     void dispatchDibbsEmails(db).catch(() => console.error('[dibbs] email dispatcher failed'));
   }, 30_000);
-  timer.unref?.();
+  unrefTimer(timer);
 }

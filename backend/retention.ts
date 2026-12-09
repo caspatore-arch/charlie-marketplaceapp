@@ -21,6 +21,7 @@ import { and, eq, isNotNull, lt, ne, or, sql } from 'drizzle-orm';
 import type { Db } from './db/client';
 import { communityPosts, listings, messages, offers, reservations, users } from './db/schema';
 import { env } from './env';
+import { unrefTimer } from './unref';
 
 export const CLOSED_ACCOUNT_RETENTION_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -91,6 +92,6 @@ export function startRetentionSweeper(db: Db) {
   const run = () => {
     void purgeClosedAccounts(db).catch(() => console.error('[retention] closed-account cleanup failed'));
   };
-  setTimeout(run, 60_000).unref?.();
-  setInterval(run, SWEEP_EVERY_MS).unref?.();
+  unrefTimer(setTimeout(run, 60_000));
+  unrefTimer(setInterval(run, SWEEP_EVERY_MS));
 }

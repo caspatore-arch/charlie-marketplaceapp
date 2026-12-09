@@ -42,6 +42,7 @@ import {
 } from '../db/schema';
 import { env } from '../env';
 import { smsProvider, SmsSendError } from './provider';
+import { unrefTimer } from '../unref';
 
 export const REMINDER_LEAD_MS = 30 * 60 * 1000;
 export const MAX_SMS_ATTEMPTS = 5;
@@ -328,7 +329,7 @@ export function startSmsDispatcher(db: Db): void {
   timer = setInterval(() => {
     dispatchDueSms(db).catch((err) => console.error('[sms] dispatch failed', err));
   }, env.smsDispatchIntervalMs);
-  timer.unref?.();
+  unrefTimer(timer);
 }
 
 /** Count of queued texts — used by tests and the health endpoint. */

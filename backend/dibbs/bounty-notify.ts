@@ -23,6 +23,7 @@ import { emailProvider, type EmailMessage } from '../email/provider';
 import { env } from '../env';
 import { CONDITION_LABEL } from './notify';
 import { moneyLabel } from './rules';
+import { unrefTimer } from '../unref';
 
 type About = 'booked' | 'cancelled_by_seller';
 type Role = 'inbox' | 'shift';
@@ -192,5 +193,5 @@ export function startBountyEmailDispatcher(db: Db): void {
   const timer = setInterval(() => {
     void dispatchBountyEmails(db).catch(() => console.error('[bounty] email dispatcher failed'));
   }, 30_000);
-  timer.unref?.();
+  unrefTimer(timer);
 }
