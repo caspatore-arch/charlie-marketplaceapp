@@ -1375,6 +1375,11 @@ export const bountyClaims = pgTable(
     /** Set by staff after paying the seller in person; the app moves no money. */
     paidRecordedAt: ts('paid_recorded_at'),
     paidRecordedBy: uuid('paid_recorded_by').references(() => users.id, { onDelete: 'set null' }),
+    /**
+     * What staff actually paid, set with paidRecordedAt. Equal to priceCents
+     * unless staff lowered it after inspecting the item (never higher).
+     */
+    paidCents: integer('paid_cents'),
     /** Optimistic-concurrency counter, like dibbs_offer_requests.version. */
     version: integer('version').notNull().default(1),
     createdAt: ts('created_at').notNull().defaultNow(),

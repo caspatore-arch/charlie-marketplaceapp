@@ -1,0 +1,1 @@
+ALTER TABLE "bounty_claims" ADD COLUMN "paid_cents" integer;

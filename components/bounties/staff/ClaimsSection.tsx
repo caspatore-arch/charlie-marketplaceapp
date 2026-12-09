@@ -16,7 +16,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { TextLink } from '@/components/ui/TextLink';
 import { ServerErrorNote } from '@/components/offers/ServerErrorNote';
-import { shortWhen } from '@/components/booking/time';
+import { parseDollarsToCents, shortWhen } from '@/components/booking/time';
 import { claimStatusCopy } from '@/components/bounties/copy';
 import { CONDITION_LABELS } from '@/constants/campus';
 import { colors, space } from '@/constants/theme';
@@ -32,7 +32,8 @@ const POLL_MS = 60_000;
 const ACTIONS: Record<ActionType, { button: string; ask: (r: Row) => string; confirm: string; needsReason: boolean }> = {
   complete_paid: {
     button: 'Bought it and paid',
-    ask: (r) => `Confirm you have the item and paid ${r.sellerName} ${formatPrice(r.priceCents)} in person.`,
+    ask: (r) =>
+      `Confirm you have the item and paid ${r.sellerName} in person. If it needed a lower price after you checked it, change the amount and say why.`,
     confirm: 'Yes, I paid them',
     needsReason: false,
   },
@@ -100,6 +101,7 @@ function ClaimCard({ row, fromEmail }: { row: Row; fromEmail: boolean }) {
   const utils = trpc.useUtils();
   const [pending, setPending] = useState<ActionType | null>(null);
   const [message, setMessage] = useState('');
+  const [paid, setPaid] = useState(String(row.priceCents / 100));
   const act = trpc.bountyStaff.act.useMutation({
     onSettled: () => {
       void utils.bountyStaff.invalidate();
@@ -109,12 +111,20 @@ function ClaimCard({ row, fromEmail }: { row: Row; fromEmail: boolean }) {
   const copy = claimStatusCopy(row.status);
   const chosen = pending ? ACTIONS[pending] : null;
   const text = message.trim();
+  // Paying: the amount can only go down from the booked price, and a lower one needs a reason.
+  const paidCents = parseDollarsToCents(paid);
+  const paidOk = !!paidCents && paidCents > 0 && paidCents <= row.priceCents;
+  const lowered = paidOk && paidCents! < row.priceCents;
+  const needsReason = pending === 'complete_paid' ? lowered : !!chosen?.needsReason;
+  const canConfirm = pending === 'complete_paid' ? paidOk && (!lowered || !!text) : !(chosen?.needsReason && !text);
 
   const run = () => {
     if (!pending) return;
     const action =
       pending === 'complete_paid'
-        ? { type: pending }
+        ? lowered
+          ? { type: pending, paidCents: paidCents!, message: text }
+          : { type: pending }
         : pending === 'no_show'
           ? { type: pending, message: text || undefined }
           : { type: pending, message: text };
@@ -133,9 +143,12 @@ function ClaimCard({ row, fromEmail }: { row: Row; fromEmail: boolean }) {
           {row.title}
         </Text>
         <Text variant="heading" color="accent">
-          {formatPrice(row.priceCents)}
+          {formatPrice(row.paidCents ?? row.priceCents)}
         </Text>
       </View>
+      {row.paidCents != null && row.paidCents < row.priceCents ? (
+        <Text variant="caption" color="inkMuted">{`Lowered at inspection from ${formatPrice(row.priceCents)}`}</Text>
+      ) : null}
       <Text variant="bodySm">{`${shortWhen(row.meetupStartsAt, row.timezone)} · ${row.spotName}`}</Text>
       <Text variant="caption" color="inkMuted">
         {`${row.sellerName} · says it’s ${CONDITION_LABELS[row.condition].toLowerCase()}${row.note ? ` · “${row.note}”` : ''}`}
@@ -157,15 +170,30 @@ function ClaimCard({ row, fromEmail }: { row: Row; fromEmail: boolean }) {
         chosen ? (
           <View style={styles.confirm}>
             <Text variant="bodySm">{chosen.ask(row)}</Text>
-            {chosen.needsReason ? (
-              <Input value={message} onChangeText={setMessage} maxLength={500} accessibilityLabel="Reason" placeholder="Reason" />
+            {pending === 'complete_paid' ? (
+              <Input
+                label={`Amount paid ($), up to ${formatPrice(row.priceCents)}`}
+                value={paid}
+                onChangeText={setPaid}
+                keyboardType="decimal-pad"
+                error={paid && !paidOk ? `Enter an amount up to ${formatPrice(row.priceCents)}.` : undefined}
+              />
+            ) : null}
+            {needsReason ? (
+              <Input
+                value={message}
+                onChangeText={setMessage}
+                maxLength={500}
+                accessibilityLabel="Reason"
+                placeholder={pending === 'complete_paid' ? 'Why the price was lowered' : 'Reason'}
+              />
             ) : null}
             <Button
               title={chosen.confirm}
               variant={pending === 'complete_paid' ? 'primary' : 'danger'}
               onPress={run}
               loading={act.isPending}
-              disabled={chosen.needsReason && !text}
+              disabled={!canConfirm}
             />
             <Button title="Back" variant="ghost" onPress={() => setPending(null)} disabled={act.isPending} />
           </View>
@@ -179,6 +207,7 @@ function ClaimCard({ row, fromEmail }: { row: Row; fromEmail: boolean }) {
                 onPress={() => {
                   act.reset();
                   setMessage('');
+                  setPaid(String(row.priceCents / 100));
                   setPending(type);
                 }}
               />

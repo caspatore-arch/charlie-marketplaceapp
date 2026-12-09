@@ -18,6 +18,7 @@ import { DemoBadge } from '@/components/DemoBadge';
 import { ServerErrorNote } from '@/components/offers/ServerErrorNote';
 import { exactMeetupTime, zoneAbbreviation } from '@/components/booking/time';
 import { DEMO_NOTE, PAYMENT_RULE, PRICE_RULE, claimStatusCopy } from '@/components/bounties/copy';
+import { InspectionNote } from '@/components/bounties/InspectionNote';
 import { CONDITION_LABELS } from '@/constants/campus';
 import { space } from '@/constants/theme';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
@@ -95,7 +96,15 @@ export default function BountyClaimScreen() {
         <Row label="When" value={exactMeetupTime(c.meetupStartsAt, c.timezone)} sub={zone ? `Campus time (${zone})` : undefined} />
         {c.spot ? <Row label="Where" value={c.spot.name} sub={c.spot.description} /> : null}
         <Divider />
-        <Row label="Dibbs pays" value={formatPrice(c.priceCents)} />
+        {c.paidCents != null ? (
+          <Row
+            label="Dibbs paid"
+            value={formatPrice(c.paidCents)}
+            sub={c.paidCents < c.priceCents ? `Lowered at inspection from ${formatPrice(c.priceCents)}` : undefined}
+          />
+        ) : (
+          <Row label="Dibbs pays up to" value={formatPrice(c.priceCents)} />
+        )}
         <Row label="Condition you gave" value={CONDITION_LABELS[c.condition]} sub={c.note ?? undefined} />
         {c.seller ? <Row label="Seller" value={c.seller.displayName} /> : null}
       </Card>
@@ -107,6 +116,7 @@ export default function BountyClaimScreen() {
               Bring it like this
             </Text>
             <Text variant="body">{c.bounty.accepts}</Text>
+            <InspectionNote />
             <Text variant="bodySm" color="inkMuted">
               {`${PRICE_RULE} ${PAYMENT_RULE}`}
             </Text>

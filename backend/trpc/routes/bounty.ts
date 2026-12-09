@@ -173,6 +173,7 @@ async function claimDetail(db: Db, row: BountyClaim, viewer: ClaimViewer, viewer
     status: row.status,
     version: row.version,
     priceCents: row.priceCents,
+    paidCents: row.paidCents,
     condition: row.condition,
     note: row.note,
     meetupStartsAt: row.meetupStartsAt,
@@ -490,8 +491,16 @@ const updateBountyInput = z.object({
 const reason = z.string().trim().min(1, 'Say why, so the seller knows.').max(500);
 
 const staffAction = z.discriminatedUnion('type', [
-  /** Staff took the item and paid the seller, outside the app. */
-  z.object({ type: z.literal('complete_paid') }),
+  /**
+   * Staff took the item and paid the seller, outside the app. `paidCents` is
+   * set only when staff lowered the price after inspecting the item; it can't
+   * be above the booked price, and a lowered price needs a reason.
+   */
+  z.object({
+    type: z.literal('complete_paid'),
+    paidCents: z.number().int().min(1).optional(),
+    message: z.string().trim().max(500).optional(),
+  }),
   z.object({ type: z.literal('decline_at_inspection'), message: reason }),
   z.object({ type: z.literal('no_show'), message: z.string().trim().max(500).optional() }),
   z.object({ type: z.literal('cancel'), message: reason }),
@@ -684,6 +693,7 @@ export const bountyStaffRouter = router({
         sellerName: r.sellerName,
         spotName: r.spotName,
         priceCents: r.claim.priceCents,
+        paidCents: r.claim.paidCents,
         condition: r.claim.condition,
         note: r.claim.note,
         meetupStartsAt: r.claim.meetupStartsAt,
@@ -704,11 +714,21 @@ export const bountyStaffRouter = router({
         if (cur.status !== 'booked') conflict('This claim is already closed.');
         const by = (kind: string, message?: string | null) => ({ actorKind: 'staff' as const, actorId: staffId, kind, message });
         switch (action.type) {
-          case 'complete_paid':
-            return finishClaim(tx, cur, 'completed', by('completed_and_paid'), {
+          case 'complete_paid': {
+            const paidCents = action.paidCents ?? cur.priceCents;
+            if (paidCents > cur.priceCents) {
+              badRequest('You can lower the price, but not pay more than the bounty.');
+            }
+            const lowered = paidCents < cur.priceCents;
+            if (lowered && !action.message) {
+              badRequest('Say why the price was lowered.');
+            }
+            return finishClaim(tx, cur, 'completed', by(lowered ? 'completed_lowered_and_paid' : 'completed_and_paid', action.message || null), {
               paidRecordedAt: new Date(),
               paidRecordedBy: staffId,
+              paidCents,
             });
+          }
           case 'decline_at_inspection':
             return finishClaim(tx, cur, 'declined_at_inspection', by('declined_at_inspection', action.message));
           case 'no_show':

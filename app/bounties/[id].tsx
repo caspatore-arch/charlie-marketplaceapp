@@ -17,6 +17,7 @@ import { CampusEmailVerify } from '@/components/auth/CampusEmailVerify';
 import { ClaimFlow } from '@/components/bounties/ClaimFlow';
 import { NoHours } from '@/components/bounties/NoHours';
 import { DEMO_NOTE, HOW_IT_WORKS, NO_HOURS, PAYMENT_RULE, PRICE_RULE } from '@/components/bounties/copy';
+import { InspectionNote } from '@/components/bounties/InspectionNote';
 import { CATEGORY_LABELS, CONDITION_LABELS } from '@/constants/campus';
 import { colors, radius, space } from '@/constants/theme';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
@@ -139,7 +140,7 @@ export default function BountyScreen() {
 
       <Card style={styles.priceCard}>
         <Text variant="caption" color="accentInk">
-          Dibbs pays
+          Dibbs pays up to
         </Text>
         <Text variant="display" color="accentInk">
           {formatPrice(b.priceCents)}
@@ -158,6 +159,8 @@ export default function BountyScreen() {
           </Text>
         ) : null}
       </Card>
+
+      <InspectionNote />
 
       {booking ? null : (
         <>

@@ -337,6 +337,7 @@ async function main() {
   const done = await act(c1.id, { type: 'complete_paid' });
   const doneRow = await claimRow(c1.id);
   check('staff can complete a claim and record that the seller was paid', done.status === 'completed' && !!doneRow.paidRecordedAt && doneRow.paidRecordedBy === STAFF_A && doneRow.version === 2);
+  check('paying without changing the amount records the full bounty price', doneRow.paidCents === doneRow.priceCents && done.paidCents === doneRow.priceCents);
   await rejects('a finished claim takes no more actions', () => act(c1.id, { type: 'no_show' }), 'CONFLICT');
   await rejects('the seller cannot cancel a completed claim', () => s1.bounty.cancelClaim({ id: c1.id }), 'CONFLICT');
 
@@ -352,6 +353,15 @@ async function main() {
   const c4 = await claim(s4, lamp.id, T4, { expectedPriceCents: 800 });
   const staffCancel = await act(c4.id, { type: 'cancel', message: 'Staff are out sick.' });
   check('staff can cancel a claim', staffCancel.status === 'cancelled_by_staff');
+
+  // Price lowered after inspection (owner decision, 2026-12-09).
+  const c5 = await claim(s4, lamp.id, T4, { expectedPriceCents: 800 });
+  await rejects('staff cannot pay more than the bounty price', () => act(c5.id, { type: 'complete_paid', paidCents: 900, message: 'Extra' }), 'BAD_REQUEST');
+  await rejects('a lowered price needs a reason', () => act(c5.id, { type: 'complete_paid', paidCents: 500 }), 'BAD_REQUEST');
+  const lowered = await act(c5.id, { type: 'complete_paid', paidCents: 500, message: 'Scratched base.' });
+  const loweredRow = await claimRow(c5.id);
+  check('staff can lower the price after inspection and record what they paid', lowered.status === 'completed' && loweredRow.paidCents === 500 && loweredRow.priceCents === 800);
+  check('the seller sees the lowered amount and the reason', (await s4.bounty.claimById({ id: c5.id })).paidCents === 500 && lowered.timeline.some((e) => e.message === 'Scratched base.'));
 
   const upcoming = await staffA.bountyStaff.claims({ filter: 'upcoming' });
   const closed = await staffA.bountyStaff.claims({ filter: 'closed' });

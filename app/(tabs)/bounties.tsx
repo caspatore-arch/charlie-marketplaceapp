@@ -142,7 +142,7 @@ function BountyRow({ item, onPress }: { item: BountySummary; onPress: () => void
     <Card
       onPress={onPress}
       style={styles.row}
-      accessibilityLabel={`${item.title}. Dibbs pays ${price}.${item.isFilled ? ' Filled for now.' : ''}${item.isDemo ? ' Demo.' : ''}`}
+      accessibilityLabel={`${item.title}. Dibbs pays up to ${price}. Must work; price may be lowered after inspection.${item.isFilled ? ' Filled for now.' : ''}${item.isDemo ? ' Demo.' : ''}`}
     >
       {item.imageUrl ? (
         <Image source={{ uri: resolveMediaUrl(item.imageUrl) }} style={styles.image} contentFit="cover" />
@@ -154,6 +154,9 @@ function BountyRow({ item, onPress }: { item: BountySummary; onPress: () => void
         <Text variant="caption" color="inkMuted">
           {`${CATEGORY_LABELS[item.category]} · ${CONDITION_LABELS[item.minCondition]} or better`}
         </Text>
+        <Text variant="caption" color="warning" weight="600">
+          Must work · price may drop after inspection
+        </Text>
         {item.isDemo || item.isFilled ? (
           <View style={styles.badges}>
             <DemoBadge visible={item.isDemo} />
@@ -163,7 +166,7 @@ function BountyRow({ item, onPress }: { item: BountySummary; onPress: () => void
       </View>
       <View style={styles.price}>
         <Text variant="caption" color="inkMuted">
-          Dibbs pays
+          Dibbs pays up to
         </Text>
         <Text variant="title" color={item.isFilled ? 'inkMuted' : 'accent'}>
           {price}

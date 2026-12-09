@@ -162,6 +162,13 @@
       "when": 1796850567182,
       "tag": "0022_bounties",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796858538744,
+      "tag": "0023_bounty_paid_cents",
+      "breakpoints": true
     }
   ]
 }

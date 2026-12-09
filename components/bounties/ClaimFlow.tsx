@@ -22,6 +22,7 @@ import { exactMeetupTime, zoneAbbreviation } from '@/components/booking/time';
 import { NoHours } from '@/components/bounties/NoHours';
 import { SlotChooser } from '@/components/bounties/SlotChooser';
 import { DEMO_NOTE, NO_HOURS, PAYMENT_RULE, PRICE_RULE } from '@/components/bounties/copy';
+import { InspectionNote } from '@/components/bounties/InspectionNote';
 import { CONDITIONS, CONDITION_LABELS, type Condition } from '@/constants/campus';
 import { colors, radius, space } from '@/constants/theme';
 import { trpc } from '@/lib/trpc';
@@ -242,7 +243,7 @@ export function ClaimFlow({
             sub={[`Condition: ${CONDITION_LABELS[condition!]}`, note.trim()].filter(Boolean).join(' · ')}
           />
           <Divider />
-          <Row label="Dibbs pays" value={price} />
+          <Row label="Dibbs pays up to" value={price} />
           <Divider />
           <Row
             label="When"
@@ -251,6 +252,7 @@ export function ClaimFlow({
           />
           <Row label="Where" value={spot?.name ?? ''} sub={spot?.description} />
         </Card>
+        <InspectionNote />
         <Text variant="body" color="inkMuted">
           {`${PRICE_RULE} ${PAYMENT_RULE}`}
         </Text>
