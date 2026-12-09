@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "mini-fridge",
+    "title": "Mini fridge (3 to 4.5 cu ft)",
+    "category": "dorm",
+    "description": "A dorm-size fridge, with or without a freezer shelf.",
+    "accepts": "Gets cold, door seals shut, shelves included, cleaned out with no smell.",
+    "minCondition": "good",
+    "priceCents": 4000,
+    "quantityWanted": 10,
+    "isDemo": true
+  },
+  {
+    "slug": "microwave",
+    "title": "Countertop microwave (700W or more)",
+    "category": "dorm",
+    "description": "A small microwave that fits on a dorm shelf or counter.",
+    "accepts": "Heats, turntable included, clean inside, door latches.",
+    "minCondition": "good",
+    "priceCents": 2000,
+    "quantityWanted": 10,
+    "isDemo": true
+  },
+  {
+    "slug": "box-fan",
+    "title": "Box fan (20 inch)",
+    "category": "dorm",
+    "description": "A standard 20 inch box fan.",
+    "accepts": "All speeds work, grille intact, cord undamaged.",
+    "minCondition": "fair",
+    "priceCents": 800,
+    "isDemo": true
+  },
+  {
+    "slug": "desk-lamp",
+    "title": "LED desk lamp",
+    "category": "dorm",
+    "description": "A desk lamp with an LED light.",
+    "accepts": "Lights up, stays where you position it, cord or charger included.",
+    "minCondition": "good",
+    "priceCents": 500,
+    "isDemo": true
+  },
+  {
+    "slug": "desk-chair",
+    "title": "Rolling desk chair",
+    "category": "dorm",
+    "description": "An office-style chair on wheels.",
+    "accepts": "All wheels roll, height lever works, no tears in the seat.",
+    "minCondition": "good",
+    "priceCents": 1500,
+    "quantityWanted": 5,
+    "isDemo": true
+  },
+  {
+    "slug": "monitor-24",
+    "title": "Computer monitor (22 to 27 inch)",
+    "category": "tech",
+    "description": "A flat-panel monitor at 1080p or better.",
+    "accepts": "No cracks, dead lines or bright spots. Stand and power cable included.",
+    "minCondition": "good",
+    "priceCents": 4500,
+    "quantityWanted": 8,
+    "isDemo": true
+  },
+  {
+    "slug": "ti-84-plus",
+    "title": "TI-84 Plus calculator",
+    "category": "tech",
+    "description": "Any TI-84 Plus model, including the CE color version.",
+    "accepts": "Turns on, all keys work, screen clear, cover included.",
+    "minCondition": "good",
+    "priceCents": 4500,
+    "isDemo": true
+  },
+  {
+    "slug": "airpods-pro",
+    "title": "AirPods Pro with case",
+    "category": "tech",
+    "description": "Apple AirPods Pro with the charging case.",
+    "accepts": "Both buds and the case charge and play. Signed out of Find My before you hand them over.",
+    "minCondition": "like_new",
+    "priceCents": 7000,
+    "quantityWanted": 5,
+    "isDemo": true
+  },
+  {
+    "slug": "mechanical-keyboard",
+    "title": "Mechanical keyboard",
+    "category": "tech",
+    "description": "Any brand-name mechanical keyboard, wired or wireless.",
+    "accepts": "Every key registers, all keycaps present, cable or receiver included.",
+    "minCondition": "good",
+    "priceCents": 2000,
+    "isDemo": true
+  },
+  {
+    "slug": "scientific-calculator",
+    "title": "Scientific calculator",
+    "category": "books",
+    "description": "A non-graphing scientific calculator for class and exams.",
+    "accepts": "Turns on and all keys work.",
+    "minCondition": "fair",
+    "priceCents": 400,
+    "isDemo": true
+  },
+  {
+    "slug": "intro-economics-textbook",
+    "title": "Intro economics textbook (current edition)",
+    "category": "books",
+    "description": "The current edition of an introductory micro or macro economics textbook.",
+    "accepts": "All pages present, binding intact, little or no highlighting.",
+    "minCondition": "good",
+    "priceCents": 2500,
+    "quantityWanted": 6,
+    "isDemo": true
+  },
+  {
+    "slug": "bike-u-lock",
+    "title": "Bike U-lock with key",
+    "category": "accessories",
+    "description": "A hardened steel U-lock.",
+    "accepts": "Locks and unlocks smoothly, at least one key included, no cut marks.",
+    "minCondition": "good",
+    "priceCents": 1200,
+    "isDemo": true
+  }
+]
