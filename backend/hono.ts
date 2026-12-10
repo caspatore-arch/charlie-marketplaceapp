@@ -197,6 +197,11 @@ app.use(
   '/api/trpc/auth.verifyCode*',
   rateLimit('auth.verifyCode', env.rateLimitAuthVerifyCodePerMinute, 60_000),
 );
+// Waitlist sign-ups per address. Generous because campus wifi puts many
+// students behind one IP (see backend/ratelimit.ts).
+app.use('/api/trpc/waitlist.join*', rateLimit('waitlist.join', 120, 60 * 60_000));
+// And a site-wide ceiling, which spreading sign-ups over many IPs can't dodge.
+app.use('/api/trpc/waitlist.join*', rateLimit('waitlist.join.all', 2000, 60 * 60_000, () => 'all'));
 app.use(
   '/api/trpc/auth.confirmEmailLink*',
   rateLimit('auth.verifyCode', env.rateLimitAuthVerifyCodePerMinute, 60_000),
