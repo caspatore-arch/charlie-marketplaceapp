@@ -104,7 +104,7 @@ export function ThreadedComments(p: Props) {
             }}
             style={({ pressed }) => [styles.action, pressed && styles.pressed]}
           >
-            <Text variant="label" color="inkMuted">
+            <Text variant="label" color="accentInk">
               Reply
             </Text>
           </Pressable>
@@ -115,7 +115,7 @@ export function ThreadedComments(p: Props) {
               onPress={() => p.onDelete(c.id)}
               style={({ pressed }) => [styles.action, pressed && styles.pressed]}
             >
-              <Text variant="label" color="inkMuted">
+              <Text variant="label" color="accentInk">
                 Delete
               </Text>
             </Pressable>
@@ -169,7 +169,7 @@ export function ThreadedComments(p: Props) {
                 hitSlop={8}
                 style={styles.cancel}
               >
-                <X size={18} color={colors.inkMuted} />
+                <X size={18} color={colors.accent} />
               </Pressable>
             </View>
           ) : null}

@@ -373,7 +373,7 @@ export function SwipeDeck({
               pressed && lastRemoved && styles.actionBtnPressed,
             ]}
           >
-            <RotateCcw size={20} color={colors.inkMuted} />
+            <RotateCcw size={20} color={colors.accent} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -457,9 +457,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'transparent',
   },
   actionBtnSmall: { width: 44, height: 44 },
   actionBtnLarge: { width: 60, height: 60 },

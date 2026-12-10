@@ -138,7 +138,7 @@ function ScrollArrow({ side, onPress }: { side: 'left' | 'right'; onPress: () =>
       hitSlop={6}
       style={({ pressed }) => [styles.arrow, side === 'left' ? styles.arrowLeft : styles.arrowRight, pressed && styles.arrowPressed]}
     >
-      <Icon size={20} color={colors.ink} />
+      <Icon size={20} color={colors.accent} />
     </Pressable>
   );
 }
@@ -158,9 +158,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'transparent',
     ...shadow,
   },
   arrowLeft: { left: 0 },

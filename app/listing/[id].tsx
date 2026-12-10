@@ -373,9 +373,9 @@ export default function ListingDetailScreen() {
       style={({ pressed }) => [styles.footerIconBtn, pressed && styles.footerIconBtnPressed]}
     >
       {openConversationMutation.isPending ? (
-        <ActivityIndicator size="small" color={colors.ink} />
+        <ActivityIndicator size="small" color={colors.accent} />
       ) : (
-        <MessageCircle size={22} color={colors.ink} />
+        <MessageCircle size={22} color={colors.accent} />
       )}
     </Pressable>
   );
@@ -409,7 +409,7 @@ export default function ListingDetailScreen() {
                 onPress={onShare}
                 style={styles.iconBtn}
               >
-                <ShareIcon size={22} color={colors.ink} />
+                <ShareIcon size={22} color={colors.accent} />
               </Pressable>
               {isSeller ? null : (
                 <Pressable
@@ -421,7 +421,7 @@ export default function ListingDetailScreen() {
                 >
                   <Heart
                     size={22}
-                    color={listing.isSaved ? colors.accent : colors.ink}
+                    color={colors.accent}
                     fill={listing.isSaved ? colors.accent : 'none'}
                   />
                 </Pressable>
@@ -654,7 +654,7 @@ export default function ListingDetailScreen() {
                 onPress={onReport}
                 style={styles.reportBtn}
               >
-                <Text variant="label" color="inkFaint">
+                <Text variant="label" color="accentInk">
                   Report this listing
                 </Text>
               </Pressable>
@@ -851,7 +851,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.accentSoft,
   },
   titleText: { marginTop: space.sm },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
@@ -904,7 +904,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.accentSoft,
   },
   footerIconBtnPressed: { opacity: 0.6 },
   unavailableNote: { marginBottom: space.sm },

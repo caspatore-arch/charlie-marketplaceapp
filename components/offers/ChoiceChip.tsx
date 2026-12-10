@@ -28,13 +28,13 @@ export function ChoiceChip({ label, sublabel, selected, onPress, accessibilityLa
       style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && styles.pressed]}
     >
       <View style={styles.row}>
-        {selected ? <Check size={16} color={colors.accentInk} strokeWidth={3} /> : null}
-        <Text variant="label" weight={selected ? '700' : '500'} color={selected ? 'accentInk' : 'ink'}>
+        {selected ? <Check size={16} color={colors.white} strokeWidth={3} /> : null}
+        <Text variant="label" weight={selected ? '700' : '500'} color={selected ? 'white' : 'accentInk'}>
           {label}
         </Text>
       </View>
       {sublabel ? (
-        <Text variant="caption" color={selected ? 'accentInk' : 'inkMuted'}>
+        <Text variant="caption" color={selected ? 'white' : 'accentInk'}>
           {sublabel}
         </Text>
       ) : null}
@@ -48,13 +48,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.md,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'transparent',
     justifyContent: 'center',
   },
   selected: {
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.accent,
     borderColor: colors.accent,
     borderWidth: 2,
     // Offset the thicker border so the chip does not change size on select.

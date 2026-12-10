@@ -291,7 +291,7 @@ export default function BrowseScreen() {
           hitSlop={8}
           style={({ pressed }) => [styles.viewToggle, pressed && styles.viewTogglePressed]}
         >
-          <Heart size={20} color={colors.ink} />
+          <Heart size={20} color={colors.accent} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -301,9 +301,9 @@ export default function BrowseScreen() {
           style={({ pressed }) => [styles.viewToggle, pressed && styles.viewTogglePressed]}
         >
           {viewMode === 'grid' ? (
-            <Layers size={20} color={colors.ink} />
+            <Layers size={20} color={colors.accent} />
           ) : (
-            <LayoutGrid size={20} color={colors.ink} />
+            <LayoutGrid size={20} color={colors.accent} />
           )}
         </Pressable>
         <AccountButton />
@@ -533,8 +533,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: 'transparent',
+    backgroundColor: colors.accentSoft,
   },
   viewTogglePressed: { opacity: 0.85 },
   gridRow: { gap: space.md, paddingHorizontal: space.lg },

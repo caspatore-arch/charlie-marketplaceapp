@@ -217,7 +217,7 @@ function SignedInCommunity({ onOpenInbox }: { onOpenInbox: () => void }) {
           onPress={onOpenInbox}
           style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
         >
-          <MessagesSquare size={24} color={colors.ink} />
+          <MessagesSquare size={24} color={colors.accent} />
           {inboxBadge > 0 ? (
             <View style={styles.badge}>
               <Text variant="caption" weight="600" color="white">

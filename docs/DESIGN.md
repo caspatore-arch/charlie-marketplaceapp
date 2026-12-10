@@ -42,6 +42,14 @@ Dark mode: not required for MVP; keep light palette, respect `userInterfaceStyle
 
 `Screen` (safe-area + bg), `Text` (variant prop), `Button` (primary / secondary / ghost / danger; sizes md, lg; loading + disabled; min touch height 48), `Chip` (selectable filter pill), `Badge` (`demo`, `verified`, `status`), `Card`, `Input` + `TextArea` (label, helper, error, keyboard type), `Sheet` (bottom sheet using Modal), `EmptyState` (icon, title, body, action), `Skeleton`, `ErrorState` (message + retry), `Avatar`, `PriceText`, `Divider`.
 
+**Button color: "Soft navy" (owner decision, 2026-12-09).** No button is grey, black or beige.
+- Filled: `primary` is `accent` with white text; `danger` is `danger` with white text.
+- Quiet: `secondary` is `accentSoft` with `accentInk` text; `ghost` and `link` are bare with `accentInk` text.
+- `Chip`, toggles, segmented tabs: `accentSoft` + `accentInk` at rest, solid `accent` + white when selected.
+- Icon buttons: `accentSoft` circle with an `accent` icon. Buttons on top of a photo keep their scrim and white icon.
+- Colors that carry meaning (`danger`, `success`, `warning`, `demo`) are unchanged. Pressable rows and cards are not buttons and keep ink text.
+- Hand-built buttons on a screen follow the same rules; reach for `Button` or `Chip` first.
+
 ## Feature components
 
 `ListingCard` (2-col grid: 4:5 photo, price bold, title 1 line, condition · size, tiny seller avatar; "Today" pill when pickup available today; "Demo" badge when `isDemo`), `PhotoGallery` (horizontal paging, dots, pinch not required), `SellerRow`, `SpotPicker` (list with name + precise description + hours note), `TimeSlotPicker` (chips for windows on a chosen day, 30‑min steps), `MeetupCard` (the signature: photo thumb, title, agreed price, spot name + description, static map tile placeholder with pin, local time, status pill, directions button, reschedule/cancel), `ReservationStatusPill`, `MessageBubble`, `FeeBreakdown` (labeled "Simulated — no money moves").
@@ -129,5 +137,6 @@ Rules:
 - **A `FlatList` whose `numColumns` can change needs a `key` containing the column count.** React
   Native cannot change `numColumns` on a mounted list; the key forces a clean remount on resize.
 - **Centring an absolutely-positioned bar needs `marginHorizontal: 'auto'`, not `alignSelf`.** CSS
-  ignores `align-self` on an absolutely-positioned element. The bottom tab bar is positioned, so it
-  is centred with auto horizontal margins against its `maxWidth`.
+  ignores `align-self` on an absolutely-positioned element. (The bottom tab bar used to be centred this way; since
+  2026-12-09 it spans the full window at every width by owner decision, with all four tabs in navy
+  and a tinted background on the selected one.)

@@ -39,7 +39,7 @@ export function PostCard({ post, onPressAuthor, onOpenActions, footerRight }: Po
           hitSlop={8}
           style={({ pressed }) => [styles.more, pressed && styles.pressed]}
         >
-          <MoreHorizontal size={20} color={colors.inkMuted} />
+          <MoreHorizontal size={20} color={colors.accent} />
         </Pressable>
       </View>
 

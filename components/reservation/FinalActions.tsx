@@ -13,7 +13,7 @@ export function CompletedActions({ onReport }: { onReport: () => void }) {
         <Text variant="heading">Handed off — item marked sold</Text>
       </View>
       <Pressable accessibilityRole="button" onPress={onReport} style={styles.reportLink}>
-        <Text variant="label" color="inkMuted" style={styles.reportLinkText}>
+        <Text variant="label" color="accentInk" style={styles.reportLinkText}>
           Report a problem
         </Text>
       </Pressable>

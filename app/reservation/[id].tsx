@@ -284,7 +284,7 @@ export default function ReservationScreen() {
             </Text>
           ) : (
             <Pressable accessibilityRole="link" onPress={() => router.push('/settings')} hitSlop={8}>
-              <Text variant="caption" color="inkFaint">
+              <Text variant="caption" color="accentInk">
                 Turn on text notifications in Settings to get a reminder 30 minutes before.
               </Text>
             </Pressable>

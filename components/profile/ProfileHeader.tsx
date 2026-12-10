@@ -64,10 +64,10 @@ function Stat({
       onPress={onPress}
       style={({ pressed }) => [styles.stat, active && styles.statActive, pressed && styles.pressed]}
     >
-      <Text variant="heading" weight="700">
+      <Text variant="heading" weight="700" color={active ? 'white' : 'accentInk'}>
         {count}
       </Text>
-      <Text variant="label" color="inkMuted">
+      <Text variant="label" color={active ? 'white' : 'accentInk'}>
         {label}
       </Text>
     </Pressable>
@@ -303,8 +303,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: 'transparent',
+    backgroundColor: colors.accentSoft,
   },
-  statActive: { backgroundColor: colors.surfaceMuted, borderColor: colors.line },
+  statActive: { backgroundColor: colors.accent, borderColor: colors.accent },
   action: { marginTop: space.md, alignItems: 'center' },
   contactBlock: { alignItems: 'center', gap: space.xs, marginTop: space.md },
   pressed: { opacity: 0.8 },

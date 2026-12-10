@@ -467,12 +467,12 @@ function Detail({ detail, stale, onRetry }: { detail: DibbsOfferDetail; stale: b
                       }}
                       style={({ pressed }) => [styles.tile, styles.videoTile, pressed && styles.pressed]}
                     >
-                      <Video size={30} color={colors.inkMuted} />
-                      <Text variant="label" weight="600">
+                      <Video size={30} color={colors.accent} />
+                      <Text variant="label" weight="600" color="accentInk">
                         Play video
                       </Text>
                       {m.durationMs ? (
-                        <Text variant="caption" color="inkMuted">
+                        <Text variant="caption" color="accentInk">
                           {formatDuration(m.durationMs)}
                         </Text>
                       ) : null}
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   field: { gap: 2 },
   mediaRow: { gap: space.md, paddingVertical: space.xs },
   tile: { width: 140, height: 175, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
-  videoTile: { alignItems: 'center', justifyContent: 'center', gap: space.xs },
+  videoTile: { alignItems: 'center', justifyContent: 'center', gap: space.xs, backgroundColor: colors.accentSoft },
   pressed: { opacity: 0.8 },
   timeline: { gap: space.md },
   event: { gap: space.xs },

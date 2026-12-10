@@ -63,7 +63,7 @@ export function ListingPost({ post, listing, engagement, onPressAuthor, onOpenAc
               hitSlop={8}
               style={({ pressed }) => [styles.more, pressed && styles.pressed]}
             >
-              <MoreHorizontal size={20} color={colors.inkMuted} />
+              <MoreHorizontal size={20} color={colors.accent} />
             </Pressable>
           )}
         </View>
@@ -124,11 +124,11 @@ export function ListingPost({ post, listing, engagement, onPressAuthor, onOpenAc
         onPress={() => setOpen((o) => !o)}
         style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
       >
-        <MessageCircle size={18} color={colors.inkMuted} />
-        <Text variant="label" color="inkMuted">
+        <MessageCircle size={18} color={colors.accent} />
+        <Text variant="label" color="accentInk">
           {label}
         </Text>
-        <Chevron size={18} color={colors.inkMuted} />
+        <Chevron size={18} color={colors.accent} />
       </Pressable>
       {open ? (
         <View style={styles.thread}>

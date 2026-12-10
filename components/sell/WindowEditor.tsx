@@ -169,7 +169,7 @@ export function WindowEditor({ windows, onChange, until, timeZone, error }: Wind
         variant="secondary"
         onPress={openSheet}
         disabled={full || all.length < 2}
-        icon={<Plus size={18} color={colors.ink} />}
+        icon={<Plus size={18} color={colors.accent} />}
         style={styles.addButton}
       />
       {full ? (

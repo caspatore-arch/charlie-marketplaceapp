@@ -181,8 +181,8 @@ export function PhotoPickerRow({ photos, onChange, max = 8, error }: PhotoPicker
             onPress={handleAdd}
             style={({ pressed }) => [styles.addTile, pressed && styles.pressed]}
           >
-            <Plus size={24} color={colors.inkMuted} />
-            <Text variant="caption" color="inkMuted" style={styles.addLabel}>
+            <Plus size={24} color={colors.accent} />
+            <Text variant="caption" color="accentInk" style={styles.addLabel}>
               Add photos
             </Text>
           </Pressable>
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -250,10 +250,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.line,
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.accentSoft,
   },
   pressed: { opacity: 0.8 },
   addLabel: { marginTop: space.xs },

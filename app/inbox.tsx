@@ -449,10 +449,10 @@ function RequestsList({
             onPress={() => setShowEarlier((v) => !v)}
             style={styles.earlierToggle}
           >
-            <Text variant="label" color="inkMuted" style={styles.earlierText}>
+            <Text variant="label" color="accentInk" style={styles.earlierText}>
               EARLIER ({earlier.length})
             </Text>
-            {showEarlier ? <ChevronUp size={18} color={colors.inkMuted} /> : <ChevronDown size={18} color={colors.inkMuted} />}
+            {showEarlier ? <ChevronUp size={18} color={colors.accent} /> : <ChevronDown size={18} color={colors.accent} />}
           </Pressable>
           {showEarlier ? (
             <ReservationGroup reservations={earlier} viewerId={viewerId} roleOf={roleOf} onPress={onPress} />

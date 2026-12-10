@@ -12,7 +12,7 @@ export function GuardedCloseButton({ onPress, label = 'Close' }: { onPress: () =
       onPress={onPress}
       style={({ pressed }) => [styles.target, pressed && styles.pressed]}
     >
-      <X size={24} color={colors.ink} />
+      <X size={24} color={colors.accent} />
     </Pressable>
   );
 }

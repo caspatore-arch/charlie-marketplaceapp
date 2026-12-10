@@ -37,11 +37,11 @@ export function FeedPost(props: PostCardProps) {
         onPress={() => setOpen((o) => !o)}
         style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
       >
-        <MessageCircle size={18} color={colors.inkMuted} />
-        <Text variant="label" color="inkMuted">
+        <MessageCircle size={18} color={colors.accent} />
+        <Text variant="label" color="accentInk">
           {label}
         </Text>
-        <Chevron size={18} color={colors.inkMuted} />
+        <Chevron size={18} color={colors.accent} />
       </Pressable>
       {open ? <CommentThread postId={post.id} /> : null}
     </View>

@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 2,
-    borderColor: colors.inkFaint,
+    borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -36,7 +36,7 @@ export function AccountButton() {
       onPress={() => router.navigate('/profile')}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <User size={20} color={colors.ink} />
+      <User size={20} color={colors.accent} />
       {total > 0 ? (
         <View style={styles.badge}>
           <RNText style={styles.badgeText}>{total > 9 ? '9+' : total}</RNText>
@@ -53,9 +53,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.pill,
+    // Soft navy icon button (docs/DESIGN.md): pale blue circle, navy icon.
+    // The border stays at 1px but transparent so the size does not change.
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: 'transparent',
+    backgroundColor: colors.accentSoft,
   },
   pressed: { opacity: 0.85 },
   badge: {

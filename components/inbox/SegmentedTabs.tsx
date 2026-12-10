@@ -40,7 +40,7 @@ export function SegmentedTabs<T extends string>({ segments, value, onChange }: S
             <Text
               variant="label"
               weight="600"
-              color={selected ? 'ink' : 'inkMuted'}
+              color={selected ? 'white' : 'accentInk'}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
@@ -49,8 +49,8 @@ export function SegmentedTabs<T extends string>({ segments, value, onChange }: S
               {seg.label}
             </Text>
             {seg.badge ? (
-              <View style={styles.badge}>
-                <Text variant="caption" weight="600" color="white">
+              <View style={[styles.badge, selected && styles.badgeSelected]}>
+                <Text variant="caption" weight="600" color={selected ? 'accent' : 'white'}>
                   {seg.badge > 9 ? '9+' : seg.badge}
                 </Text>
               </View>
@@ -65,7 +65,7 @@ export function SegmentedTabs<T extends string>({ segments, value, onChange }: S
 const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.accentSoft,
     borderRadius: radius.md,
     padding: 4,
     gap: 4,
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   segmentSelected: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.accent,
   },
   pressed: { opacity: 0.85 },
   label: { flexShrink: 1 },
@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  badgeSelected: { backgroundColor: colors.white },
 });
 
 export default SegmentedTabs;

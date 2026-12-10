@@ -54,13 +54,13 @@ export function FollowButton({
         ]}
       >
         {busy ? (
-          <ActivityIndicator color={viewerFollows ? colors.ink : colors.white} />
+          <ActivityIndicator color={viewerFollows ? colors.accent : colors.white} />
         ) : viewerFollows ? (
-          <Check size={18} color={colors.ink} />
+          <Check size={18} color={colors.accent} />
         ) : (
           <UserPlus size={18} color={colors.white} />
         )}
-        <Text variant="heading" weight={viewerFollows ? '700' : '600'} color={viewerFollows ? 'ink' : 'white'}>
+        <Text variant="heading" weight={viewerFollows ? '700' : '600'} color={viewerFollows ? 'accentInk' : 'white'}>
           {viewerFollows ? 'Following' : 'Follow'}
         </Text>
       </Pressable>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   follow: { backgroundColor: colors.accent, borderColor: colors.accent },
-  following: { backgroundColor: colors.surface, borderColor: colors.ink },
+  following: { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft },
   pressed: { opacity: 0.85 },
   error: { marginTop: space.xs, textAlign: 'center' },
 });

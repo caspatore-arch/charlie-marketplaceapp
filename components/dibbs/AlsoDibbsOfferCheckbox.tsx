@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: colors.inkMuted,
+    borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.surface,

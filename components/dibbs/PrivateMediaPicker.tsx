@@ -375,7 +375,7 @@ export function PrivateMediaPicker({ uploads, error }: { uploads: PrivateMediaUp
           <Button
             title={canAddVideo ? 'Take photo or video' : 'Take a photo'}
             variant="secondary"
-            icon={<Plus size={18} color={colors.ink} />}
+            icon={<Plus size={18} color={colors.accent} />}
             onPress={uploads.takeWithCamera}
             disabled={!canAdd}
             style={styles.button}
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

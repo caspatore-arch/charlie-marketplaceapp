@@ -65,7 +65,7 @@ export function Button({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'secondary' || variant === 'ghost' ? colors.ink : variant === 'link' ? colors.accentInk : colors.white}
+          color={variant === 'primary' || variant === 'danger' ? colors.white : colors.accentInk}
         />
       ) : (
         <>
@@ -73,7 +73,7 @@ export function Button({
           <Text
             variant={variant === 'link' ? 'label' : 'heading'}
             weight="600"
-            color={variant === 'secondary' || variant === 'ghost' ? 'ink' : variant === 'link' ? 'accentInk' : 'white'}
+            color={variant === 'primary' || variant === 'danger' ? 'white' : 'accentInk'}
             // A solid button clamps to one line: a wrapped filled button reads
             // as a broken box. A ghost button is really a text link, and its
             // labels are sentences ("Use your phone number instead"), which at
@@ -112,9 +112,12 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
 });
 
+// "Soft navy" (owner decision, 2026-12-09): every button carries the brand.
+// Filled buttons are navy or red with white text; the quiet ones are pale blue
+// or bare, with navy text. No button is grey or black.
 const variantStyles: Record<ButtonVariant, ViewStyle> = StyleSheet.create({
   primary: { backgroundColor: colors.accent },
-  secondary: { backgroundColor: colors.surfaceMuted },
+  secondary: { backgroundColor: colors.accentSoft },
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: colors.danger },
   link: { backgroundColor: 'transparent' },

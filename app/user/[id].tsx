@@ -131,7 +131,7 @@ export default function PublicProfileScreen() {
                   hitSlop={8}
                   style={styles.menuBtn}
                 >
-                  <MoreHorizontal size={22} color={colors.ink} />
+                  <MoreHorizontal size={22} color={colors.accent} />
                 </Pressable>
               ),
         }}

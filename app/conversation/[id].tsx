@@ -250,7 +250,7 @@ export default function ConversationScreen() {
                   hitSlop={8}
                   style={styles.menuButton}
                 >
-                  <MoreHorizontal size={22} color={colors.ink} />
+                  <MoreHorizontal size={22} color={colors.accent} />
                 </Pressable>
               )
             : undefined,

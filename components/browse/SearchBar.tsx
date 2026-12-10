@@ -42,7 +42,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search listings'
           hitSlop={12}
           style={styles.clearBtn}
         >
-          <X size={16} color={colors.inkFaint} />
+          <X size={16} color={colors.accent} />
         </Pressable>
       ) : null}
     </View>

@@ -59,11 +59,11 @@ function Chip({ label, hint, onPress }: { label: string; hint?: string; onPress:
       onPress={onPress}
       style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
     >
-      <Text variant="label" weight="600">
+      <Text variant="label" weight="600" color="accentInk">
         {label}
       </Text>
       {hint ? (
-        <Text variant="caption" color="inkMuted">
+        <Text variant="caption" color="accentInk">
           {hint}
         </Text>
       ) : null}
@@ -155,10 +155,10 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: 'transparent',
+    backgroundColor: colors.accentSoft,
     justifyContent: 'center',
   },
-  chipPressed: { backgroundColor: colors.surfaceMuted },
+  chipPressed: { opacity: 0.8 },
   status: { minHeight: 16 },
 });

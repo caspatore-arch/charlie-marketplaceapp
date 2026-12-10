@@ -45,8 +45,8 @@ export function EngagementBar({ listing, engagement, returnTo }: EngagementBarPr
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
           {/* Filled heart = liked; outline = not liked (shape, not just colour). */}
-          <Heart size={22} color={liked ? colors.accent : colors.ink} fill={liked ? colors.accent : 'none'} />
-          <Text variant="label" weight="600" color={liked ? 'accentInk' : 'ink'} style={styles.count}>
+          <Heart size={22} color={colors.accent} fill={liked ? colors.accent : 'none'} />
+          <Text variant="label" weight="600" color="accentInk" style={styles.count}>
             {likes}
           </Text>
         </Pressable>
@@ -56,8 +56,8 @@ export function EngagementBar({ listing, engagement, returnTo }: EngagementBarPr
           onPress={() => void share(listing)}
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
-          <Share2 size={21} color={colors.ink} />
-          <Text variant="label" weight="600" style={styles.count}>
+          <Share2 size={21} color={colors.accent} />
+          <Text variant="label" weight="600" color="accentInk" style={styles.count}>
             {shares}
           </Text>
         </Pressable>

@@ -17,7 +17,7 @@ export function HeaderCloseButton() {
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       style={({ pressed }) => [styles.target, pressed && styles.pressed]}
     >
-      <X size={24} color={colors.ink} />
+      <X size={24} color={colors.accent} />
     </Pressable>
   );
 }

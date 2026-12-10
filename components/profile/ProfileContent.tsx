@@ -82,7 +82,7 @@ export function ProfileContent({
               onPress={() => setTab(t.key)}
               style={[styles.tab, selected && styles.tabSelected]}
             >
-              <Text variant="label" weight="600" color={selected ? 'ink' : 'inkMuted'} numberOfLines={1}>
+              <Text variant="label" weight="600" color={selected ? 'white' : 'accentInk'} numberOfLines={1}>
                 {t.label}
               </Text>
             </Pressable>
@@ -229,7 +229,7 @@ export function ProfileContent({
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: 4, gap: 4 },
+  tabs: { flexDirection: 'row', backgroundColor: colors.accentSoft, borderRadius: radius.md, padding: 4, gap: 4 },
   tab: {
     flex: 1,
     minHeight: minTouchHeight - 8,
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: space.xs,
   },
-  tabSelected: { backgroundColor: colors.surface },
+  tabSelected: { backgroundColor: colors.accent },
   body: { marginTop: space.lg },
   gridRow: { gap: space.md },
   gridContent: { gap: space.md },

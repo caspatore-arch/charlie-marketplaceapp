@@ -78,10 +78,10 @@ export function ProposalTimePicker({ starts, timeZone, selectedIso, onSelect, sh
               onPress={() => setChosenKey(d.key)}
               style={({ pressed }) => [styles.day, selected && styles.daySelected, pressed && styles.pressed]}
             >
-              <Text variant="label" weight="600" color={selected ? 'accentInk' : 'ink'}>
+              <Text variant="label" weight="600" color={selected ? 'white' : 'accentInk'}>
                 {d.label}
               </Text>
-              <Text variant="caption" color={selected ? 'accentInk' : 'inkMuted'}>
+              <Text variant="caption" color={selected ? 'white' : 'accentInk'}>
                 {d.date.split(', ')[1] ?? d.date}
               </Text>
             </Pressable>
@@ -114,10 +114,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: 'transparent',
+    backgroundColor: colors.accentSoft,
   },
-  daySelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  daySelected: { borderColor: colors.accent, backgroundColor: colors.accent },
   pressed: { opacity: 0.85 },
   picked: {
     padding: space.md,

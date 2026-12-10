@@ -48,7 +48,7 @@ export function FeedControls({ kind, sort, onKind, onSort, showListings, onShowL
               onPress={() => onKind(c.kind)}
               style={({ pressed }) => [styles.tab, selected && styles.tabSelected, pressed && styles.pressed]}
             >
-              <Text variant="heading" weight={selected ? '700' : '500'} color={selected ? 'ink' : 'inkMuted'}>
+              <Text variant="heading" weight={selected ? '700' : '500'} color="accentInk">
                 {c.label}
               </Text>
             </Pressable>
@@ -67,8 +67,8 @@ export function FeedControls({ kind, sort, onKind, onSort, showListings, onShowL
               onPress={() => onSort(s.sort)}
               style={({ pressed }) => [styles.pill, selected && styles.pillSelected, pressed && styles.pressed]}
             >
-              {selected ? <Check size={16} color={colors.accentInk} strokeWidth={3} /> : null}
-              <Text variant="label" weight={selected ? '700' : '500'} color={selected ? 'accentInk' : 'ink'}>
+              {selected ? <Check size={16} color={colors.white} strokeWidth={3} /> : null}
+              <Text variant="label" weight={selected ? '700' : '500'} color={selected ? 'white' : 'accentInk'}>
                 {s.label}
               </Text>
             </Pressable>
@@ -82,8 +82,8 @@ export function FeedControls({ kind, sort, onKind, onSort, showListings, onShowL
           onPress={() => onShowListings(!showListings)}
           style={({ pressed }) => [styles.pill, showListings && styles.pillSelected, pressed && styles.pressed]}
         >
-          {showListings ? <Check size={16} color={colors.accentInk} strokeWidth={3} /> : null}
-          <Text variant="label" weight={showListings ? '700' : '500'} color={showListings ? 'accentInk' : 'ink'}>
+          {showListings ? <Check size={16} color={colors.white} strokeWidth={3} /> : null}
+          <Text variant="label" weight={showListings ? '700' : '500'} color={showListings ? 'white' : 'accentInk'}>
             {showListings ? 'Listings: on' : 'Listings: off'}
           </Text>
         </Pressable>
@@ -116,10 +116,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.xs,
     borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    borderColor: 'transparent',
+    backgroundColor: colors.accentSoft,
   },
-  pillSelected: { borderColor: colors.accentInk, borderWidth: 2, backgroundColor: colors.accentSoft },
+  pillSelected: { borderColor: colors.accent, borderWidth: 2, backgroundColor: colors.accent },
   pressed: { opacity: 0.7 },
 });
 

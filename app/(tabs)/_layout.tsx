@@ -10,17 +10,15 @@
  * tab's top corner (components/AccountButton) opens it and carries its badge.
  */
 import React from 'react';
-import { Platform, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Redirect, Tabs, useRouter } from 'expo-router';
 import { Search, PlusCircle, Users, Send, CircleDollarSign } from 'lucide-react-native';
-import { colors, breakpoints, maxContentWidth } from '@/constants/theme';
+import { colors, radius, space } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function TabsLayout() {
   const router = useRouter();
   const { status } = useAuth();
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= breakpoints.lg;
 
   // On the website the front door is the create-account / log-in page, so a
   // signed-out visitor to trydibbs.com lands there rather than in the feed.
@@ -32,28 +30,19 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Every tab is brand navy, not grey (owner decision, 2026-12-09). Since
+        // colour no longer separates the selected tab from the rest, the
+        // selected one gets a tinted pill behind it instead.
         tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.inkFaint,
+        tabBarInactiveTintColor: colors.accent,
+        tabBarActiveBackgroundColor: colors.accentSoft,
+        tabBarItemStyle: styles.tabItem,
         // Without a set line height the web build cuts off the "y" in "Community".
         tabBarLabelStyle: { lineHeight: 13, flexShrink: 0 },
-        // On desktop the bar is capped to the content column's width so it
-        // lines up with the grid above it. It stays a bottom bar — turning it
-        // into a sidebar is a design decision nobody has made.
-        //
-        // Centred with `marginHorizontal: 'auto'`, NOT `alignSelf`. React
-        // Navigation positions the tab bar absolutely with left and right
-        // pinned, and CSS ignores `align-self` on an absolutely-positioned
-        // element — so alignSelf did nothing and the bar stayed full width.
-        // Auto horizontal margins against a maxWidth DO centre a positioned
-        // element that has both left and right set, which is the case here.
-        tabBarStyle: isDesktop
-          ? {
-              backgroundColor: colors.surface,
-              borderTopColor: colors.line,
-              maxWidth: maxContentWidth,
-              marginHorizontal: 'auto',
-            }
-          : { backgroundColor: colors.surface, borderTopColor: colors.line },
+        // The bar spans the whole window at every width (owner decision,
+        // 2026-12-09). It used to be capped to the content column on desktop,
+        // which read as a phone bar floating in the middle of the page.
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
       }}
     >
       <Tabs.Screen
@@ -102,3 +91,15 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  // Rounds the selected tab's tint into a pill with a gap between neighbours.
+  // No vertical margin: the bar is only ~48px tall and any is taken out of the
+  // room for the label, which then collapses under the icon on phones.
+  // The side gap is small because five tabs share a 375pt phone: at space.sm
+  // "Call Dibbs" and "Community" were cut off.
+  tabItem: {
+    borderRadius: radius.md,
+    marginHorizontal: space.xs / 2,
+  },
+});

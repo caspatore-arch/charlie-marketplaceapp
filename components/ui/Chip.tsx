@@ -42,7 +42,7 @@ export function Chip({
         disabled && styles.disabled,
       ]}
     >
-      <Text variant="label" weight="500" color={selected ? 'accent' : 'inkMuted'}>
+      <Text variant="label" weight="500" color={selected ? 'white' : 'accentInk'}>
         {label}
       </Text>
     </Pressable>
@@ -55,14 +55,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.accentSoft,
     borderWidth: 1,
     borderColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // "Soft navy" (owner decision, 2026-12-09): pale blue at rest, solid navy
+  // with white text when selected, so selection reads by fill and not by a
+  // hairline border alone.
   selected: {
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.accent,
     borderColor: colors.accent,
   },
   pressed: { opacity: 0.8 },

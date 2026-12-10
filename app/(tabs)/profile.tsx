@@ -120,7 +120,7 @@ function SignedInProfile({
           <Button
             title="Edit profile & settings"
             variant="secondary"
-            icon={<Settings size={18} color={colors.ink} />}
+            icon={<Settings size={18} color={colors.accent} />}
             onPress={() => router.push('/settings')}
             accessibilityLabel="Edit your profile and open settings"
           />

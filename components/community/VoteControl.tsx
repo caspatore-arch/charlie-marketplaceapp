@@ -85,7 +85,7 @@ export function VoteControl({ score, viewerVote, submit, returnTo = '/community'
       >
         <ArrowBigUp
           size={24}
-          color={state.vote === 1 ? colors.accent : colors.inkMuted}
+          color={colors.accent}
           fill={state.vote === 1 ? colors.accent : 'none'}
         />
       </Pressable>
@@ -108,8 +108,8 @@ export function VoteControl({ score, viewerVote, submit, returnTo = '/community'
       >
         <ArrowBigDown
           size={24}
-          color={state.vote === -1 ? colors.ink : colors.inkMuted}
-          fill={state.vote === -1 ? colors.ink : 'none'}
+          color={colors.accent}
+          fill={state.vote === -1 ? colors.accent : 'none'}
         />
       </Pressable>
     </View>
