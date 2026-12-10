@@ -5,6 +5,7 @@
  * Upserting on the unique column makes a retried create, a relist, or a second
  * call from any other path idempotent: there is only ever one post per listing.
  */
+import { sql } from 'drizzle-orm';
 import { communityPosts, type Listing } from '../db/schema';
 import type { Db } from '../db/client';
 
@@ -17,7 +18,8 @@ export function listingCaption(listing: Pick<Listing, 'title' | 'description'>):
  * Creates (or refreshes) the listing's Community post. A relist gives the same
  * listing a new createdAt, so the post is moved to match it and any earlier
  * takedown of the pointer is cleared (the listing's own status decides whether
- * it is visible). The post never expires on its own: it follows the listing.
+ * it is visible), except a moderator's: authors can't remove a listing's post,
+ * so a set `removedById` is a moderator takedown and it stays. The post never expires on its own: it follows the listing.
  */
 export async function upsertListingPost(db: Db, listing: Listing): Promise<void> {
   const body = listingCaption(listing);
@@ -33,7 +35,11 @@ export async function upsertListingPost(db: Db, listing: Listing): Promise<void>
     })
     .onConflictDoUpdate({
       target: communityPosts.listingId,
-      set: { body, createdAt: listing.createdAt, removedAt: null, removedById: null },
+      set: {
+        body,
+        createdAt: listing.createdAt,
+        removedAt: sql`case when ${communityPosts.removedById} is null then null else ${communityPosts.removedAt} end`,
+      },
     });
 }
 

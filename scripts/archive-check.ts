@@ -174,7 +174,8 @@ async function main() {
   await rejects('a stranger cannot accept', () => other.reservation.accept({ id: req.id }), 'FORBIDDEN');
 
   const accepted = await seller.reservation.accept({ id: req.id });
-  check('the seller accepts: the meetup is confirmed', accepted.status === 'accepted' && !!accepted.handoffCode);
+  check('the seller accepts: the meetup is confirmed', accepted.status === 'accepted');
+  check('the seller is not shown the buyer\'s handoff code', accepted.handoffCode === null);
   check('a confirmed meetup holds the listing', (await statusOf(lapsed.id)) === 'reserved');
   check('a held listing leaves the Archive', !(await archive()).some((i) => i.id === lapsed.id));
   await rejects('nobody else can request a held listing', () => other.reservation.request({ listingId: lapsed.id, spotId: SPOT_OTHER, startsAt: slotAt(2 * DAY) }), 'CONFLICT');

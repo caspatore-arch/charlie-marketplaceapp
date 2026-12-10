@@ -515,6 +515,10 @@ export const reservationRouter = router({
     .mutation(async ({ ctx, input }) => {
       await applyExpiry(ctx.db);
       const res = await loadParticipantReservation(ctx.db, input.id, ctx.user.id);
+      // A block ends contact: no more counters or accepts on an open meetup.
+      if (await isBlockedBetween(ctx.db, res.buyerId, res.sellerId)) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'You cannot continue this meetup.' });
+      }
 
       if (!(OPEN_STATUSES as readonly string[]).includes(res.status)) {
         throw new TRPCError({
@@ -588,6 +592,10 @@ export const reservationRouter = router({
     .mutation(async ({ ctx, input }) => {
       await applyExpiry(ctx.db);
       const preview = await loadParticipantReservation(ctx.db, input.id, ctx.user.id);
+      // A block ends contact: no more counters or accepts on an open meetup.
+      if (await isBlockedBetween(ctx.db, preview.buyerId, preview.sellerId)) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'You cannot continue this meetup.' });
+      }
 
       let result: Reservation;
       try {
@@ -727,7 +735,9 @@ export const reservationRouter = router({
         kind: 'accepted',
       });
 
-      return result;
+      // Usually the seller accepts. Only the buyer may see the handoff code:
+      // the seller proves the meetup happened by typing what the buyer reads out.
+      return { ...result, handoffCode: ctx.user.id === result.buyerId ? result.handoffCode : null };
     }),
 
   decline: protectedProcedure
@@ -1134,6 +1144,8 @@ export const reservationRouter = router({
 
       return rows.map((r) => ({
         ...r,
+        // Seller-only view: the buyer's handoff code must never reach the seller.
+        handoffCode: null,
         buyer: buyerById.get(r.buyerId) ?? { id: r.buyerId, displayName: 'Deleted account', avatarUrl: null },
       }));
     }),

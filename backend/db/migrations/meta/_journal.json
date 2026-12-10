@@ -169,6 +169,13 @@
       "when": 1796858538744,
       "tag": "0023_bounty_paid_cents",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796941830089,
+      "tag": "0024_security_hardening",
+      "breakpoints": true
     }
   ]
 }

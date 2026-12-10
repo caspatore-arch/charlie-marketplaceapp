@@ -38,12 +38,16 @@ export function AccountSection() {
 
   // Seed local edit state from the server once, and whenever a fresh save
   // response comes back (so the fields reflect what actually persisted).
-  useEffect(() => {
+  // Adjusts state during render, on the same triggers an effect on
+  // [meQuery.data, dirty] had, including on mount with cached data.
+  const [seen, setSeen] = useState<{ data: typeof meQuery.data; dirty: boolean }>({ data: undefined, dirty });
+  if (seen.data !== meQuery.data || seen.dirty !== dirty) {
+    setSeen({ data: meQuery.data, dirty });
     if (meQuery.data && !dirty) {
       setDisplayName(meQuery.data.displayName);
       setBio(meQuery.data.bio ?? '');
     }
-  }, [meQuery.data, dirty]);
+  }
 
   const updateMutation = trpc.user.updateMe.useMutation({
     onSuccess: async (updated) => {

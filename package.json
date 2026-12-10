@@ -73,6 +73,7 @@
     "test:comments": "tsx scripts/comments-check.ts",
     "test:e2e": "tsx scripts/e2e.ts",
     "test:app-review": "tsx scripts/app-review-check.ts",
+    "test:auth-hardening": "tsx scripts/auth-hardening-check.ts",
     "test:archive": "tsx scripts/archive-check.ts",
     "test:bounties": "tsx scripts/bounties-check.ts",
     "test:dibbs-offers": "tsx scripts/dibbs-offers-check.ts",

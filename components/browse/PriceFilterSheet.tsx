@@ -3,7 +3,7 @@
  * Usage: <PriceFilterSheet visible={open} onClose={close} minCents={min} maxCents={max}
  *          onApply={(min, max) => ...} />
  */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Sheet } from '@/components/ui/Sheet';
 import { Input } from '@/components/ui/Input';
@@ -28,13 +28,18 @@ export function PriceFilterSheet({ visible, onClose, minCents, maxCents, onApply
   const [maxText, setMaxText] = useState(centsToText(maxCents));
   const [error, setError] = useState<string | undefined>();
 
-  useEffect(() => {
+  // Reset the inputs when the sheet opens or the applied filter changes
+  // (adjust state during render instead of in an effect).
+  const syncKey = `${visible}|${minCents ?? ''}|${maxCents ?? ''}`;
+  const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
+  if (prevSyncKey !== syncKey) {
+    setPrevSyncKey(syncKey);
     if (visible) {
       setMinText(centsToText(minCents));
       setMaxText(centsToText(maxCents));
       setError(undefined);
     }
-  }, [visible, minCents, maxCents]);
+  }
 
   function apply() {
     const min = minText.trim() ? Math.round(Number(minText) * 100) : undefined;

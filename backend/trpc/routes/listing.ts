@@ -545,6 +545,12 @@ export const listingRouter = router({
           message: 'Only expired or removed items can be relisted.',
         });
       }
+      if (existing.removedByModeratorAt) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'A moderator removed this item, so it can’t be relisted.',
+        });
+      }
       if (input.saleType === 'auction') {
         throw new TRPCError({ code: 'BAD_REQUEST', message: AUCTIONS_RETIRED });
       }

@@ -19,7 +19,7 @@ export function ConnectionBanner() {
   const { status, apiBaseUrl, retry } = useConnection();
   const insets = useSafeAreaInsets();
   const [reduceMotion, setReduceMotion] = useState(false);
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   const visible = status === 'offline';
   const queryClient = useQueryClient();
   const wasOffline = useRef(false);

@@ -206,6 +206,8 @@ export const emailCodes = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     email: text('email').notNull(),
     code: text('code').notNull(),
+    /** Wrong guesses against this code; the 5th burns it (see checkEmailCode). */
+    attempts: integer('attempts').notNull().default(0),
     expiresAt: ts('expires_at').notNull(),
     consumedAt: ts('consumed_at'),
   },
@@ -256,6 +258,8 @@ export const listings = pgTable(
     createdAt: ts('created_at').notNull().defaultNow(),
     updatedAt: ts('updated_at').notNull().defaultNow(),
     soldAt: ts('sold_at'),
+    /** Set when a moderator takes the listing down; the seller can't relist it. */
+    removedByModeratorAt: ts('removed_by_moderator_at'),
   },
   (t) => [
     index('listings_campus_status_idx').on(t.campusId, t.status),

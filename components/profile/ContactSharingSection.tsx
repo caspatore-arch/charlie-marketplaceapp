@@ -8,7 +8,7 @@
  * The phone number here is just a number the student typed. It is NOT their
  * sign-in number and is never verified.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Input } from '@/components/ui/Input';
@@ -59,14 +59,20 @@ export function ContactSharingSection() {
   const [sharePhone, setSharePhone] = useState(false);
   const [dirty, setDirty] = useState(false);
 
-  useEffect(() => {
+  // Seed local state from the server whenever the data or `dirty` changes
+  // and nothing is being edited, including on mount with cached data.
+  // (Adjusts state during render, the same triggers an effect on
+  // [meQuery.data, dirty] had.)
+  const [seen, setSeen] = useState<{ data: typeof meQuery.data; dirty: boolean }>({ data: undefined, dirty });
+  if (seen.data !== meQuery.data || seen.dirty !== dirty) {
+    setSeen({ data: meQuery.data, dirty });
     if (meQuery.data && !dirty) {
       setInstagram(meQuery.data.instagramHandle ?? '');
       setPhone(meQuery.data.contactPhone ?? '');
       setShareInstagram(meQuery.data.shareInstagram);
       setSharePhone(meQuery.data.sharePhone);
     }
-  }, [meQuery.data, dirty]);
+  }
 
   const mutation = trpc.user.updateMe.useMutation({
     onSuccess: async (updated) => {

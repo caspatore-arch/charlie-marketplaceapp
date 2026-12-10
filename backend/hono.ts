@@ -19,7 +19,7 @@ import {
 } from './dibbs/media';
 import { env } from './env';
 import { callerKey, rateLimit } from './ratelimit';
-import { paymentsMode } from './stripe/client';
+import { isSimulated, paymentsMode } from './stripe/client';
 import { handleSmsOptOut } from './sms/webhook';
 import { resolveSmsMode } from './sms/provider';
 import { resolveEmailMode } from './email/provider';
@@ -110,6 +110,9 @@ app.get('/api/health', (c) => {
  * only thing in this codebase allowed to move a payment to a terminal state.
  */
 app.post('/api/stripe/webhook', async (c) => {
+  // Simulated mode has no real Stripe to hear from, and its "signature" is a
+  // constant in the source: accept it only where the local test hook is allowed.
+  if (isSimulated() && !simulateHookAllowed()) return c.json({ error: 'Not found' }, 404);
   const rawBody = await c.req.text();
   const result = await processWebhook(db, rawBody, c.req.header('stripe-signature') ?? null);
   return c.json(result.body, result.status as 200);
@@ -171,7 +174,7 @@ app.use(
 );
 
 app.use(
-  '/api/trpc/auth.requestCode',
+  '/api/trpc/auth.requestCode*',
   rateLimit('auth.requestCode', env.rateLimitAuthRequestCodePerMinute, 60_000),
 );
 app.use(
@@ -191,11 +194,21 @@ app.use(
   rateLimit('auth.verifyPhoneCode', env.rateLimitPhoneVerifyPerMinute, 60_000),
 );
 app.use(
-  '/api/trpc/auth.verifyCode',
+  '/api/trpc/auth.verifyCode*',
   rateLimit('auth.verifyCode', env.rateLimitAuthVerifyCodePerMinute, 60_000),
 );
 app.use(
-  '/api/trpc/reservation.checkAddress',
+  '/api/trpc/auth.confirmEmailLink*',
+  rateLimit('auth.verifyCode', env.rateLimitAuthVerifyCodePerMinute, 60_000),
+);
+// The seller types the buyer's 4-digit handoff code; cap guesses so the code
+// can't be found by trying all 10,000.
+app.use(
+  '/api/trpc/reservation.confirmHandoff*',
+  rateLimit('reservation.confirmHandoff', 10, 60_000, callerKey),
+);
+app.use(
+  '/api/trpc/reservation.checkAddress*',
   rateLimit('reservation.checkAddress', env.rateLimitCheckAddressPerMinute, 60_000),
 );
 // Uploading needs a sign-in, so each person gets their own bucket. Only POST
@@ -342,6 +355,10 @@ app.use(
   trpcServer({
     endpoint: '/api/trpc',
     router: appRouter,
+    // The app's client (lib/trpc.ts) sends one call per request. A batch
+    // (`/api/trpc/a,b,c?batch=1`) would run many calls under one request and
+    // past the per-procedure limiters above, which match on the path.
+    allowBatching: false,
     createContext: (opts) => createContext(opts),
   }),
 );

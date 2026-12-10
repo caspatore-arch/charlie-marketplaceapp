@@ -118,6 +118,7 @@ export function OfferSheet({
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!visible) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh the clock when the sheet opens; Date.now() is impure so it can't be read during render
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(timer);

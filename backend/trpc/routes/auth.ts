@@ -21,7 +21,7 @@
  */
 import { TRPCError } from '@trpc/server';
 import crypto from 'node:crypto';
-import { and, asc, desc, eq, gt, gte, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { env } from '../../env';
@@ -122,26 +122,105 @@ async function checkPhoneCode(db: Db, phone: string, code: string, purpose: 'sig
   if (!row || (purpose === 'link' && row.userId !== userId)) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'That code has expired. Request a new one.' });
   }
-  if (row.attempts >= PHONE_MAX_ATTEMPTS) {
+  // Count this try before comparing, in one conditional UPDATE. A read-then-
+  // write counter let concurrent guesses (e.g. one batched request) all see
+  // the same count and all be checked against the code.
+  const [reserved] = await db
+    .update(phoneCodes)
+    .set({ attempts: sql`${phoneCodes.attempts} + 1` })
+    .where(and(eq(phoneCodes.id, row.id), isNull(phoneCodes.consumedAt), lt(phoneCodes.attempts, PHONE_MAX_ATTEMPTS)))
+    .returning({ attempts: phoneCodes.attempts });
+  if (!reserved) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Too many wrong tries. Request a new code.' });
   }
   if (!codesMatch(row.codeHash, hashPhoneCode(phone, code))) {
-    const attempts = row.attempts + 1;
-    await db
-      .update(phoneCodes)
-      .set({ attempts, consumedAt: attempts >= PHONE_MAX_ATTEMPTS ? new Date() : null })
-      .where(eq(phoneCodes.id, row.id));
+    const attempts = reserved.attempts;
+    if (attempts >= PHONE_MAX_ATTEMPTS) {
+      await db.update(phoneCodes).set({ consumedAt: new Date() }).where(eq(phoneCodes.id, row.id));
+    }
     const left = PHONE_MAX_ATTEMPTS - attempts;
     throw new TRPCError({
       code: 'BAD_REQUEST',
       message: left > 0 ? `That code is wrong. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'Too many wrong tries. Request a new code.',
     });
   }
+  // The right code gives its try back. A new account checks the code twice
+  // (first answer is needs_profile, then the profile is sent with the same
+  // code), so a counted right answer could lock out someone who mistyped
+  // a few times first. A guesser never has the right code, so this doesn't
+  // help guessing.
+  await db
+    .update(phoneCodes)
+    .set({ attempts: sql`greatest(${phoneCodes.attempts} - 1, 0)` })
+    .where(eq(phoneCodes.id, row.id));
   return row;
 }
 
+export const EMAIL_MAX_ATTEMPTS = 5;
+
+function sameCode(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ab.length === bb.length && crypto.timingSafeEqual(ab, bb);
+}
+
+/**
+ * Checks an emailed code without consuming it. Every try counts against each
+ * live code for the address, reserved in one conditional UPDATE before the
+ * comparison so concurrent guesses can't share a count; a code's 5th wrong
+ * guess burns it. With at most a few codes an hour per address, that keeps a
+ * 6-digit code out of guessing range. Returns the matching row.
+ */
+async function checkEmailCode(db: Db, email: string, code: string) {
+  const live = await db
+    .update(emailCodes)
+    .set({ attempts: sql`${emailCodes.attempts} + 1` })
+    .where(
+      and(
+        eq(emailCodes.email, email),
+        isNull(emailCodes.consumedAt),
+        gt(emailCodes.expiresAt, new Date()),
+        lt(emailCodes.attempts, EMAIL_MAX_ATTEMPTS),
+      ),
+    )
+    .returning();
+  const match = live
+    .filter((row) => sameCode(row.code, code))
+    .sort((a, b) => b.expiresAt.getTime() - a.expiresAt.getTime())[0];
+  if (match) return match;
+  const spent = live.filter((row) => row.attempts >= EMAIL_MAX_ATTEMPTS).map((row) => row.id);
+  if (spent.length > 0) {
+    await db.update(emailCodes).set({ consumedAt: new Date() }).where(inArray(emailCodes.id, spent));
+  }
+  throw new TRPCError({ code: 'BAD_REQUEST', message: 'That code is wrong or has expired. Request a new one.' });
+}
+
+/**
+ * Spends a checked phone code exactly once. Conditional on the code still
+ * being unused, so two concurrent requests with the right code can't both
+ * get past it; call it before any side effect.
+ */
 async function consumePhoneCode(db: Db, id: string) {
-  await db.update(phoneCodes).set({ consumedAt: new Date() }).where(eq(phoneCodes.id, id));
+  const [spent] = await db
+    .update(phoneCodes)
+    .set({ consumedAt: new Date() })
+    .where(and(eq(phoneCodes.id, id), isNull(phoneCodes.consumedAt)))
+    .returning({ id: phoneCodes.id });
+  if (!spent) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'That code was already used. Request a new one.' });
+  }
+}
+
+/** Spends a checked email code exactly once; same rule as consumePhoneCode. */
+async function consumeEmailCode(db: Db, id: string) {
+  const [spent] = await db
+    .update(emailCodes)
+    .set({ consumedAt: new Date() })
+    .where(and(eq(emailCodes.id, id), isNull(emailCodes.consumedAt)))
+    .returning({ id: emailCodes.id });
+  if (!spent) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'That code is wrong or has expired. Request a new one.' });
+  }
 }
 
 async function withCampus(db: Db, user: User) {
@@ -301,30 +380,8 @@ export const authRouter = router({
           });
         }
       } else {
-        const [record] = await ctx.db
-          .select()
-          .from(emailCodes)
-          .where(
-            and(
-              eq(emailCodes.email, email),
-              eq(emailCodes.code, input.code),
-              isNull(emailCodes.consumedAt),
-              gt(emailCodes.expiresAt, new Date()),
-            ),
-          )
-          .orderBy(desc(emailCodes.expiresAt))
-          .limit(1);
-
-        if (!record) {
-          throw new TRPCError({
-            code: 'BAD_REQUEST',
-            message: 'That code is wrong or has expired. Request a new one.',
-          });
-        }
-        await ctx.db
-          .update(emailCodes)
-          .set({ consumedAt: new Date() })
-          .where(eq(emailCodes.id, record.id));
+        const record = await checkEmailCode(ctx.db, email, input.code);
+        await consumeEmailCode(ctx.db, record.id);
       }
 
       // A campus-domain email verifies campus membership; any other email
@@ -477,9 +534,12 @@ export const authRouter = router({
               'That number belongs to another Dibbs account with listings or meetups. Sign in with the phone to use that account, or contact support to combine them.',
           });
         }
+      }
+      // Spend the code before any change, so a double submit can't retire twice.
+      await consumePhoneCode(ctx.db, code.id);
+      if (owner && owner.id !== ctx.user.id) {
         await retireEmptyAccount(ctx.db, owner, ctx.user.id);
       }
-      await consumePhoneCode(ctx.db, code.id);
       const now = new Date();
       const [user] = await ctx.db
         .update(users)
@@ -522,22 +582,7 @@ export const authRouter = router({
     .input(z.object({ email: z.email(), code: z.string().length(6) }))
     .mutation(async ({ ctx, input }) => {
       const email = input.email.trim().toLowerCase();
-      const [record] = await ctx.db
-        .select()
-        .from(emailCodes)
-        .where(
-          and(
-            eq(emailCodes.email, email),
-            eq(emailCodes.code, input.code),
-            isNull(emailCodes.consumedAt),
-            gt(emailCodes.expiresAt, new Date()),
-          ),
-        )
-        .orderBy(desc(emailCodes.expiresAt))
-        .limit(1);
-      if (!record) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'That code is wrong or has expired. Request a new one.' });
-      }
+      const record = await checkEmailCode(ctx.db, email, input.code);
       const campus = await resolveCampus(ctx.db, email);
       if (!campus) throw new TRPCError({ code: 'BAD_REQUEST', message: 'That isn’t a campus email address. Use your school email to verify.' });
 
@@ -545,36 +590,42 @@ export const authRouter = router({
       const [owner] = await ctx.db.select().from(users).where(eq(users.email, email)).limit(1);
       const now = new Date();
 
+      // Decide first, then spend the code once, then change anything: a double
+      // submit must not retire or merge an account twice.
+      let plan: 'plain' | 'merge_into_owner' | 'retire_owner' = 'plain';
       if (owner && owner.id !== me.id && !owner.deletedAt) {
         const [meBusy, ownerBusy] = await Promise.all([hasActivity(ctx.db, me.id), hasActivity(ctx.db, owner.id)]);
-        if (!meBusy) {
-          // Fold the empty phone account into the existing email account.
-          await ctx.db.update(emailCodes).set({ consumedAt: now }).where(eq(emailCodes.id, record.id));
-          await retireEmptyAccount(ctx.db, me, owner.id);
-          const [merged] = await ctx.db
-            .update(users)
-            .set({
-              campusEmailVerifiedAt: owner.campusEmailVerifiedAt ?? now,
-              ...(me.phone && me.phoneVerifiedAt && !owner.phone
-                ? { phone: me.phone, phoneVerifiedAt: me.phoneVerifiedAt, smsOptIn: me.smsOptIn, smsOptInAt: me.smsOptInAt }
-                : {}),
-            })
-            .where(eq(users.id, owner.id))
-            .returning();
-          const token = await issueSession(ctx.db, owner.id);
-          return { switchedAccount: true as const, token, user: await withCampus(ctx.db, merged!) };
-        }
-        if (ownerBusy) {
+        if (!meBusy) plan = 'merge_into_owner';
+        else if (ownerBusy) {
           throw new TRPCError({
             code: 'CONFLICT',
             message:
               'That campus email already has a Dibbs account with listings or meetups. Sign in with the email instead, or contact support to combine accounts.',
           });
-        }
+        } else plan = 'retire_owner';
+      }
+      await consumeEmailCode(ctx.db, record.id);
+
+      if (owner && plan === 'merge_into_owner') {
+        // Fold the empty phone account into the existing email account.
+        await retireEmptyAccount(ctx.db, me, owner.id);
+        const [merged] = await ctx.db
+          .update(users)
+          .set({
+            campusEmailVerifiedAt: owner.campusEmailVerifiedAt ?? now,
+            ...(me.phone && me.phoneVerifiedAt && !owner.phone
+              ? { phone: me.phone, phoneVerifiedAt: me.phoneVerifiedAt, smsOptIn: me.smsOptIn, smsOptInAt: me.smsOptInAt }
+              : {}),
+          })
+          .where(eq(users.id, owner.id))
+          .returning();
+        const token = await issueSession(ctx.db, owner.id);
+        return { switchedAccount: true as const, token, user: await withCampus(ctx.db, merged!) };
+      }
+      if (owner && plan === 'retire_owner') {
         await retireEmptyAccount(ctx.db, owner, me.id);
       }
 
-      await ctx.db.update(emailCodes).set({ consumedAt: now }).where(eq(emailCodes.id, record.id));
       const [user] = await ctx.db
         .update(users)
         .set({ email, campusEmailVerifiedAt: now, campusId: campus.id })

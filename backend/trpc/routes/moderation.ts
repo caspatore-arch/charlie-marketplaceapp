@@ -108,12 +108,15 @@ export const moderationRouter = router({
           .where(eq(listings.id, report.targetListingId))
           .limit(1);
 
-        if (listing && listing.status !== 'removed') {
+        // Marked even when the seller had already removed it, so a relist
+        // can't bring back an item a moderator took down.
+        if (listing && !listing.removedByModeratorAt) {
           await ctx.db
             .update(listings)
-            .set({ status: 'removed', updatedAt: now })
+            .set({ status: 'removed', removedByModeratorAt: now, updatedAt: now })
             .where(eq(listings.id, listing.id));
-
+        }
+        if (listing && listing.status !== 'removed') {
           // An accepted hold on a listing that just got pulled is cancelled —
           // never a completed sale, which is left alone.
           const [acceptedReservation] = await ctx.db
