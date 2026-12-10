@@ -329,3 +329,9 @@ Checks run on November 1, 2026, on throwaway local databases with simulated emai
   - `/admin` card visually (typechecked only).
   - Final-offer, handoff and payout screens in the browser (covered by the API tests).
 
+
+## December 9 team analytics (branch `worktree-team-analytics`, not merged or deployed)
+
+- Employees get a read-only analytics page at `/admin`: emails listed in `DIBBS_TEAM_EMAILS` sign in with an emailed code, not the owner password. It shows only visit, new-account and activity counts, where visitors came from, and a link maker. It calls `/admin/team/stats.json` only, so it cannot reach user lists, posting access or the waitlist.
+- Traffic sources are anonymous counters: share links carry `?src=<source>` (instagram, tiktok, facebook, x, snapchat, linkedin, youtube, reddit, google, email; no source counts as direct), stored as `site_visits.source` and `signup_sources`. No personal data is attached. The owner dashboard has the same "Where visitors came from" card and link maker.
+- Social account stats (followers, views, likes) are not built; the team page says they are not connected yet.

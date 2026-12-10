@@ -14,7 +14,7 @@ import { db, dbKind } from '../db/client';
 import { communityPosts, dibbsOfferRequests, listings, messages, users, waitlistSignups } from '../db/schema';
 import { OPEN_STATUSES } from '../dibbs/rules';
 import { resolveEmailMode } from '../email/provider';
-import { getVisitStats } from './visits';
+import { getSignupSourceStats, getVisitStats } from './visits';
 
 /** Days are counted in campus time so "today" matches what the founder sees. */
 const TZ = 'America/Phoenix';
@@ -106,6 +106,7 @@ export async function getAdminStats() {
       [postCount],
       [messageCount],
       visits,
+      signupSources,
     ] = await Promise.all([
       ctx.db.select({ n: count() }).from(users).where(real),
       ctx.db.select({ n: count() }).from(users).where(eq(users.isDemo, true)),
@@ -145,6 +146,7 @@ export async function getAdminStats() {
       ctx.db.select({ n: count() }).from(communityPosts).where(isNull(communityPosts.listingId)),
       ctx.db.select({ n: count() }).from(messages),
       getVisitStats(DAYS),
+      getSignupSourceStats(DAYS),
     ]);
     const dibbsOffers = await dibbsOfferCounts();
     // Waitlist: counts only here. The emails themselves are in /admin/waitlist.csv.
@@ -182,6 +184,8 @@ export async function getAdminStats() {
       },
       daily: series,
       visits,
+      /** New accounts in the last 30 days by where the visit came from (counts only). */
+      signupSources,
       recent,
       activity: {
         listings: Number(listingCount!.n),

@@ -122,10 +122,25 @@ matter in production. Set them in the Render dashboard, never in a committed fil
 | `ALLOWED_EMAIL_DOMAINS` | Campus email domains that count as campus-verified (e.g. `arizona.edu`). Any email can sign in; only a verified campus email unlocks selling, offering, booking and posting (unless the founder sets that user to Approved). | No |
 | `MODERATOR_USER_IDS` | User id(s) who can review reports. | No |
 | `ADMIN_PASSWORD` | Enables `/admin`. Needs 16+ characters; shorter means `/admin` is off. | **Yes** |
+| `DIBBS_TEAM_EMAILS` | Comma-separated emails of team members who may sign in to `/admin` with an emailed code and see analytics only (no accounts, emails or posting access). Empty means no team sign-in. Needs `ADMIN_PASSWORD` set and live email (Resend). | No |
+| `ADMIN_TEAM_SECRET` | Signs team sessions and team codes (32+ characters). Kept separate from `ADMIN_PASSWORD` so a team member's cookie can't be used to guess the password. Unset: a new random key on each start, so team members sign in again after every deploy or restart. Changing it signs out every team member. Make one with `openssl rand -base64 48`. | **Yes** |
 | `PUBLIC_APP_URL` | Public address of this server. Only matters once real payments are on. | No |
 | `PLATFORM_FEE_PERCENT`, `PAYOUT_DELAY_DAYS` | Payment settings; inert while payments are simulated. | No |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Real payments only (`docs/HANDOFF.md` section 3a). Not set. | **Yes** |
 | `DB_POOL_MAX` | Max database connections per instance. Keep `DB_POOL_MAX x instances` below the Neon plan's connection limit. | No |
+
+**Team access to `/admin`.** To add someone: Render, the API service, Environment,
+add their email to `DIBBS_TEAM_EMAILS` (comma-separated), save. After the
+redeploy they open `/admin`, choose "Team member: email me a code" and type the
+code from their inbox; they stay signed in for 30 days and see analytics only.
+To remove someone: delete their email from the same setting and save; their
+browser is signed out on its next request. Changing `ADMIN_PASSWORD` signs out
+only the owner's browsers, not the team. Changing `ADMIN_TEAM_SECRET` signs out
+every team member at once.
+
+Set `ADMIN_TEAM_SECRET` once. Without it, every team member has to sign in
+again after each deploy or restart. Make a value with `openssl rand -base64 48`
+and paste it into Render as a secret.
 
 ### Email (Resend)
 

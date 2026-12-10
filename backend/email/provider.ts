@@ -111,6 +111,14 @@ export function setEmailProviderForTests(p: EmailProvider): void {
   provider = p;
 }
 
+/** Code for the read-only team view of the founder dashboard (/admin). */
+export function teamCodeEmail(to: string, code: string): EmailMessage {
+  const text =
+    `Your code for the Dibbs team dashboard is ${code}. It expires in 10 minutes and works once.\n\n` +
+    `If you didn't ask for this, you can ignore this email.`;
+  return { to, subject: 'Your Dibbs team dashboard code', text };
+}
+
 /** The sign-in / verification code email. Plain and short so it isn't flagged as marketing. */
 export function codeEmail(to: string, code: string, purpose: 'sign_in' | 'verify_campus'): EmailMessage {
   const what = purpose === 'sign_in' ? 'sign in to Dibbs' : 'verify your campus email on Dibbs';

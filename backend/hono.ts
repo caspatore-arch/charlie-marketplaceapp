@@ -37,7 +37,7 @@ import {
   storage,
 } from './storage';
 import { adminApp } from './admin/routes';
-import { parsePlatform, recordVisit } from './admin/visits';
+import { normaliseVisitSource, parsePlatform, recordSignup, recordVisit } from './admin/visits';
 import { appRouter } from './trpc/app-router';
 import { createContext, userFromAuthHeader } from './trpc/create-context';
 
@@ -71,7 +71,14 @@ app.use(
 app.post('/api/visit', rateLimit('visit.ip', 30, 60 * 60_000), async (c) => {
   const platform = parsePlatform(c.req.query('platform'));
   if (!platform) return c.json({ error: 'Unknown platform' }, 400);
-  await recordVisit(platform);
+  await recordVisit(platform, normaliseVisitSource(c.req.query('source')));
+  return c.body(null, 204);
+});
+
+// One brand-new account, counted against the visit's source. A count only:
+// nothing here knows who signed up. A few per hour per IP.
+app.post('/api/visit/signup', rateLimit('visit.signup.ip', 5, 60 * 60_000), async (c) => {
+  await recordSignup(normaliseVisitSource(c.req.query('source')));
   return c.body(null, 204);
 });
 

@@ -120,6 +120,17 @@ export const env = {
       .map((e) => e.trim().toLowerCase())
       .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
   },
+  /**
+   * Team members who may sign in to /admin with an emailed code and see
+   * analytics only (backend/admin/team.ts). Read on every request, so removing
+   * an email locks that person out at once. Lowercased; invalid entries dropped.
+   */
+  get dibbsTeamEmails(): string[] {
+    return (process.env.DIBBS_TEAM_EMAILS ?? '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+  },
   /** Team inbox for new-request alerts. Unset = alerts are skipped (requests are still saved). */
   get dibbsOffersEmail(): string | undefined {
     const v = process.env.DIBBS_OFFERS_EMAIL?.trim();
@@ -130,6 +141,16 @@ export const env = {
     return (process.env.EXPO_PUBLIC_WEB_BASE_URL ?? 'https://trydibbs.com').replace(/\/$/, '');
   },
   /** HMAC key for private media links. Unset = a random key per process (links then die on restart, which is safe). */
+  /**
+   * Key for team sign-in to /admin (session cookies and code hashes). Kept
+   * apart from ADMIN_PASSWORD so a team cookie can't be used to guess the
+   * password offline. Unset = a random key per process (team members then
+   * sign in again after every restart, which is safe). 32+ characters.
+   */
+  get adminTeamSecret(): string | undefined {
+    const v = process.env.ADMIN_TEAM_SECRET?.trim();
+    return v && v.length >= 32 ? v : undefined;
+  },
   get privateMediaSecret(): string | undefined {
     const v = process.env.PRIVATE_MEDIA_SECRET?.trim();
     return v && v.length >= 32 ? v : undefined;

@@ -12,12 +12,13 @@ import { EMAIL_INTRO, EmailAuthFlow } from '@/components/auth/EmailAuthFlow';
 import { PhoneAuthFlow } from '@/components/auth/PhoneAuthFlow';
 import type { AuthFinish, AuthMode } from '@/components/auth/EmailAuthFlow';
 import { trpc } from '@/lib/trpc';
+import { countSignup } from '@/lib/visit';
 import { space } from '@/constants/theme';
 
 const PHONE_INTRO = 'Enter your mobile number. We’ll text you a 6-digit code — no password to remember.';
 
 export function AuthMethods({
-  onFinished,
+  onFinished: onFinishedProp,
   initialMethod,
   hideFirstHeading,
   cardIntro,
@@ -32,6 +33,12 @@ export function AuthMethods({
   /** Show the one-line explainer for the active method (used when the host card supplies the heading). */
   cardIntro?: boolean;
 }) {
+  // Both sign-in flows end here, so this is the one place a brand-new account
+  // is counted (anonymous per-source counter, nothing about the person).
+  const onFinished = (result: AuthFinish) => {
+    if (result.isNewAccount) countSignup();
+    onFinishedProp(result);
+  };
   const methods = trpc.auth.methods.useQuery(undefined, { retry: 1, staleTime: 60_000 });
   const [override, setOverride] = useState<'email' | 'phone' | undefined>(initialMethod);
 

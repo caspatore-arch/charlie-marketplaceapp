@@ -71,3 +71,7 @@ jobs:
         run: npm run test:handoff-code
       - name: Addresses (URL map)
         run: npm run test:urls
+      - name: Admin team sign-in
+        run: npm run test:admin-team
+      - name: Visit sources
+        run: npm run test:visit-sources

@@ -1086,9 +1086,25 @@ export const siteVisits = pgTable(
   {
     day: text('day').notNull(), // YYYY-MM-DD, America/Phoenix
     platform: text('platform').notNull(), // web | ios | android
+    // One of VISIT_SOURCES (backend/admin/visits.ts); never a raw referrer.
+    source: text('source').notNull().default('direct'),
     visits: integer('visits').notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.day, t.platform] })],
+  (t) => [primaryKey({ columns: [t.day, t.platform, t.source] })],
+);
+
+/**
+ * New accounts per day by where the visitor came from. Same privacy rule as
+ * site_visits: a count only, never tied to a user row, IP or device.
+ */
+export const signupSources = pgTable(
+  'signup_sources',
+  {
+    day: text('day').notNull(), // YYYY-MM-DD, America/Phoenix
+    source: text('source').notNull(),
+    signups: integer('signups').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.source] })],
 );
 
 /* ------------------------------------------------- Dibbs offer requests */
