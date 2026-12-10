@@ -1,0 +1,41 @@
+# Weekly quality check of the live website (Mondays 9am Tucson time) and after
+# every push to main. Read-only: scripts/site-audit.mjs sends GET/HEAD only.
+# The run fails, and GitHub emails whoever last changed this schedule, when a
+# check FAILS (site down, a redirect broken, robots/sitemap missing, CORS
+# opened up, SPF/DMARC gone). Warnings are listed in the run log but do not
+# fail it. Uptime (every 10 minutes) stays in uptime.yml.
+name: Site audit
+
+on:
+  schedule:
+    - cron: '0 16 * * 1'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # On a push, give Netlify time to finish the deploy this commit started.
+      - name: Wait for the deploy
+        if: github.event_name == 'push'
+        run: sleep 240
+      - name: Audit trydibbs.com
+        run: node scripts/site-audit.mjs
+      # On-page SEO for every URL in the sitemap. Reported but not blocking
+      # until the per-page HTML build (scripts/seo/build.mjs) is live: before
+      # that, every page shares one title and canonical, so this always fails.
+      # Remove `continue-on-error` once a run of this step is green.
+      - name: SEO check
+        if: always()
+        run: node scripts/seo-check.mjs
+        continue-on-error: true

@@ -1,0 +1,71 @@
+# Runs the type check and every scripted test suite on each pull request and
+# each push to main, so a broken change is caught before (or right as) Render
+# and Netlify deploy it. Everything is simulated: the suites create throwaway
+# PGlite databases and use the fake payment, email and SMS adapters. No
+# secrets are needed and nothing touches production.
+#
+# The type check here runs on a clean checkout, which is stricter than a
+# developer machine: generated folders (.expo/, other worktrees) are absent,
+# so it catches type errors that only pass locally by accident of file order.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Acceptance flow
+        run: npm run test:e2e
+      - name: Offers, booking, community, sign-in
+        run: npm run test:workstreams
+      - name: Dibbs offers
+        run: npm run test:dibbs-offers
+      - name: Archive
+        run: npm run test:archive
+      - name: Likes, shares, Hottest
+        run: npm run test:engagement
+      - name: Comments
+        run: npm run test:comments
+      - name: Saved items
+        run: npm run test:save
+      - name: Meetup locations
+        run: npm run test:geo
+      - name: Retention
+        run: npm run test:retention
+      - name: Rate limits
+        run: npm run test:ratelimit
+      - name: Price guide
+        run: npm run test:price-guide
+      - name: Payments (fake gateway)
+        run: npm run test:payments
+      - name: Bounties
+        run: npm run test:bounties
+      - name: App Review sign-in
+        run: npm run test:app-review
+      - name: Sign-in codes can't be guessed
+        run: npm run test:auth-hardening
+      - name: Handoff code can't be guessed
+        run: npm run test:handoff-code

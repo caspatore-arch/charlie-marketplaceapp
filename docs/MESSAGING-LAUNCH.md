@@ -1,5 +1,7 @@
 # Messaging activation handoff
 
+> **SMS section retired (owner decision, 2026-11-06):** Dibbs will not send texts. Do not start the Twilio steps below; they are kept only as a record. The email section still applies. See `docs/PROJECT-DIRECTIVES.md`, "Production".
+
 Email is live (Resend); Twilio SMS is not set up and remains simulated. No end-to-end booking-email check is recorded in the docs; do step 4 below.
 Existing owner rules require approval before purchasing a number, changing
 billing, creating credentials or changing DNS. Never paste secrets into chat or git.

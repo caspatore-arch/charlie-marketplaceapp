@@ -1,5 +1,7 @@
 # Dibbs monthly running-cost planning model
 
+> **Partly superseded (owner decision, 2026-11-06):** Dibbs will not send texts or take in-app payments. Ignore the SMS (Twilio) and payment-processing lines below when budgeting; email is the only sign-in and reminder channel and buyers pay sellers in person. See `docs/PROJECT-DIRECTIVES.md`, "Production".
+
 Prepared October 21, 2026. These are planning budgets, not provider quotes or demonstrated capacity. Claude was requested but could not authenticate (expired OAuth session); this model was calculated locally with Python instead.
 
 ## Assumptions
