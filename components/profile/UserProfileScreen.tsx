@@ -1,12 +1,13 @@
 /**
- * Someone's profile: picture, bio, follow button and counts, a compact trust
- * line (with Details), then Listings / Posts / Comments tabs. Report and Block
+ * Someone's profile (routes: app/user/[id]/index.tsx and [tab].tsx): picture, bio, follow button and counts, a compact trust
+ * line (with Details), then Listings / Posts / Comments tabs
+ * (the tab is in the address: /user/<id>, /user/<id>/posts, …; ?sheet=report opens the report sheet). Report and Block
  * live in the "…" menu in the header. Conversations are never shown here, for
  * anyone: they are private between two people.
  */
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { MoreHorizontal } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -20,27 +21,48 @@ import { Notice } from '@/components/auth/Notice';
 import { ReportSheet } from '@/components/browse/ReportSheet';
 import { TrustBlock, TrustCompact } from '@/components/TrustSignals';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
-import { ProfileContent } from '@/components/profile/ProfileContent';
+import { PROFILE_CONTENT_TABS, ProfileContent, type ProfileContentTab } from '@/components/profile/ProfileContent';
 import { FollowButton } from '@/components/profile/FollowButton';
 import { FollowListPanel, type FollowDirection } from '@/components/profile/FollowListPanel';
 import { trpc } from '@/lib/trpc';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
+import { useUrlParam } from '@/hooks/useUrlParam';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { oneOf } from '@/lib/urls';
 import { colors, minTouchHeight, radius, space } from '@/constants/theme';
 import { confirmAction } from '@/utils/confirm';
 
 type Feedback = { tone: 'success' | 'error'; text: string } | null;
 
 export default function PublicProfileScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
+  const router = useRouter();
+  const navigation = useNavigation();
+  // /user/<id> shows Listings; /user/<id>/archive|posts|comments the other tabs.
+  const tab = oneOf(tabParam, PROFILE_CONTENT_TABS, 'listings');
+  const onTabChange = useCallback(
+    (next: ProfileContentTab) => {
+      if (next === tab) return;
+      if (next === 'listings') router.replace(`/user/${id}`);
+      else if (tabParam === undefined) router.replace(`/user/${id}/${next}`);
+      else (navigation as unknown as { setParams: (p: Record<string, unknown>) => void }).setParams({ tab: next });
+    },
+    [tab, tabParam, id, router, navigation],
+  );
+  const [sheet, setSheet] = useUrlParam('sheet', ['none', 'report'] as const, 'none');
   const { user } = useAuth();
   const requireAuth = useRequireAuth();
 
   const profileQuery = trpc.user.byId.useQuery({ id }, { enabled: !!id });
   const trustQuery = trpc.user.trustSummary.useQuery({ id }, { enabled: !!id });
+  // Personal pages stay out of search results. The tab title is the name the page already shows.
+  usePageMeta({
+    title: profileQuery.data ? `${profileQuery.data.displayName} | Dibbs` : undefined,
+    noindex: true,
+  });
   const blockedQuery = trpc.user.blocked.useQuery(undefined, { enabled: !!user });
   const [openList, setOpenList] = useState<FollowDirection | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
   const [trustOpen, setTrustOpen] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
 
@@ -69,11 +91,11 @@ export default function PublicProfileScreen() {
   });
   const reportMutation = trpc.user.report.useMutation({
     onSuccess: () => {
-      setReportOpen(false);
+      setSheet('none');
       setFeedback({ tone: 'success', text: 'Thanks. We’ll review this report.' });
     },
     onError: (e) => {
-      setReportOpen(false);
+      setSheet('none');
       setFeedback({ tone: 'error', text: `Could not send the report: ${e.message}` });
     },
   });
@@ -92,8 +114,8 @@ export default function PublicProfileScreen() {
   const openReport = useCallback(() => {
     setMenuOpen(false);
     if (!requireAuth(`/user/${id}`)) return;
-    setReportOpen(true);
-  }, [requireAuth, id]);
+    setSheet('report');
+  }, [requireAuth, id, setSheet]);
 
   if (profileQuery.isPending) {
     return (
@@ -200,7 +222,7 @@ export default function PublicProfileScreen() {
         )
       ) : null}
 
-      <ProfileContent userId={profile.id} isSelf={isSelf} firstName={firstName} />
+      <ProfileContent userId={profile.id} isSelf={isSelf} firstName={firstName} tab={tab} onTabChange={onTabChange} />
 
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title={profile.displayName}>
         <View style={styles.menu}>
@@ -221,8 +243,8 @@ export default function PublicProfileScreen() {
       </Sheet>
 
       <ReportSheet
-        visible={reportOpen}
-        onClose={() => setReportOpen(false)}
+        visible={sheet === 'report' && !!user && !isSelf}
+        onClose={() => setSheet('none')}
         title="Report this user"
         loading={reportMutation.isPending}
         onSubmit={(reason, details) => reportMutation.mutate({ targetUserId: id, reason, details })}

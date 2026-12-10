@@ -11,20 +11,33 @@
  */
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
-import { Redirect, Tabs, useRouter } from 'expo-router';
+import { Redirect, Tabs, usePathname, useRouter } from 'expo-router';
 import { Search, PlusCircle, Users, Send, CircleDollarSign } from 'lucide-react-native';
 import { colors, radius, space } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function TabsLayout() {
   const router = useRouter();
+  const pathname = usePathname();
   const { status } = useAuth();
 
-  // On the website the front door is the create-account / log-in page, so a
-  // signed-out visitor to trydibbs.com lands there rather than in the feed.
-  // Shared links to a single listing (/listing/…) stay public — they live
-  // outside this tab group. The native app keeps signed-out browsing.
-  if (Platform.OS === 'web' && status === 'signedOut') return <Redirect href="/welcome" />;
+  // On the website the front door is the waitlist page, so a signed-out
+  // visitor to trydibbs.com is sent there from the tabs that need an account
+  // (Sell, Community, Profile). Browse (/browse and /browse/<category>) and
+  // shared listing links (/listing/…, outside this tab group) stay public, and
+  // `/` forwards itself (see index.tsx). The native app keeps signed-out
+  // browsing.
+  //
+  // Match the gated tabs by name; never "everything that is not Browse".
+  // usePathname() is the address of the whole app, so while a screen outside
+  // the tabs (a listing, /saved) is open on top of them it is not a tab path at
+  // all. Swapping <Tabs> for a <Redirect> then unmounts Browse behind that
+  // screen, and the Redirect fires the moment Back returns to the tabs: the
+  // visitor lands on /welcome and the browser steps back a second time.
+  const isGatedTab = /^\/(sell|call-dibbs|bounties|community|profile)(\/|$)/.test(pathname);
+  if (Platform.OS === 'web' && status === 'signedOut' && isGatedTab) {
+    return <Redirect href="/welcome" />;
+  }
 
   return (
     <Tabs
@@ -45,8 +58,10 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
       }}
     >
+      {/* `/` only redirects to /browse; keep it out of the tab bar. */}
+      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
-        name="index"
+        name="browse"
         options={{
           title: 'Browse',
           tabBarIcon: ({ color, size }) => <Search color={color} size={size} />,

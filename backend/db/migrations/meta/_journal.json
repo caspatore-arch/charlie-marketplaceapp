@@ -183,6 +183,13 @@
       "when": 1796944949493,
       "tag": "0025_handoff_code_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796945283786,
+      "tag": "0026_waitlist",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,8 @@ import { FeedControls, type CommunitySort } from '@/components/community/FeedCon
 import { PostComposer } from '@/components/community/PostComposer';
 import { PostReportSheet } from '@/components/community/PostReportSheet';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
+import { useUrlParam } from '@/hooks/useUrlParam';
+import { useUrlSegment } from '@/hooks/useUrlSegment';
 import { trpc } from '@/lib/trpc';
 import { AccountButton } from '@/components/AccountButton';
 import { confirmAction } from '@/utils/confirm';
@@ -76,8 +78,16 @@ function SignedInCommunity({ onOpenInbox }: { onOpenInbox: () => void }) {
   const utils = trpc.useUtils();
   // Every new listing is posted here automatically as a 'selling' post, so the
   // feed opens on Sellers where they are; Buyers is one tap away.
-  const [kind, setKind] = useState<CommunityPostKind>('selling');
-  const [sort, setSort] = useState<CommunitySort>('new');
+  // Both live in the address: /community/sellers or /community/buyers, and
+  // ?sort=top|hot (newest is the default and leaves the address clean). An
+  // unknown segment or sort shows the default.
+  const [feedSegment, setFeedSegment] = useUrlSegment('kind', ['sellers', 'buyers'] as const, 'sellers');
+  const kind: CommunityPostKind = feedSegment === 'buyers' ? 'buying' : 'selling';
+  const setKind = useCallback(
+    (next: CommunityPostKind) => setFeedSegment(next === 'buying' ? 'buyers' : 'sellers'),
+    [setFeedSegment],
+  );
+  const [sort, setSort] = useUrlParam('sort', ['new', 'top', 'hot'] as const satisfies readonly CommunitySort[], 'new');
   // Per-device preference: listing posts are shown unless the viewer turned them off.
   const [showListings, setShowListingsState] = useState(true);
   useEffect(() => {

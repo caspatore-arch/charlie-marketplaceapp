@@ -17,7 +17,7 @@ import { openIntent } from './ShareRow';
 
 interface Props {
   title: string;
-  /** The listing link, from `listingShareUrl(id)`. */
+  /** The listing link, from `listingShareUrl(listing)`. */
   url: string;
 }
 

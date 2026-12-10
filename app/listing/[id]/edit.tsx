@@ -19,6 +19,7 @@ import { PostPublishModal, type PublishedListing } from '@/components/share/Post
 import { RelistPanel } from '@/components/sell/RelistPanel';
 import { GuardedCloseButton } from '@/components/sell/GuardedCloseButton';
 import { useAuth } from '@/hooks/useAuth';
+import { listingIdFromParam, listingPath } from '@/lib/urls';
 import { nextSlotBoundary, SLOT_MS } from '@/components/booking/time';
 import { trpc } from '@/lib/trpc';
 import { minTouchHeight, space } from '@/constants/theme';
@@ -26,7 +27,9 @@ import { formatPrice } from '@/utils/format';
 import type { ListingDetail } from '@/types';
 
 export default function EditListingScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `<slug>-<uuid>` or a bare uuid; no uuid in it means not found.
+  const { id: idParam } = useLocalSearchParams<{ id: string | string[] }>();
+  const id = listingIdFromParam(idParam) ?? undefined;
   const router = useRouter();
   const utils = trpc.useUtils();
   const { user } = useAuth();
@@ -49,7 +52,7 @@ export default function EditListingScreen() {
       utils.listing.mine.invalidate(),
       utils.listing.byId.invalidate({ id: listing.id }),
     ]);
-    router.replace(`/listing/${listing.id}`);
+    router.replace(listingPath(listing) as never);
   };
 
   const updateMutation = trpc.listing.update.useMutation({
@@ -117,7 +120,15 @@ export default function EditListingScreen() {
     }
   }
 
-  if (!id || listingQuery.isPending) {
+  if (!id) {
+    return (
+      <Screen>
+        <EmptyState title="Item not found" body="This listing may have been removed." />
+      </Screen>
+    );
+  }
+
+  if (listingQuery.isPending) {
     return (
       <Screen>
         <View style={styles.loading}>

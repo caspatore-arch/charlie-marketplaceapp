@@ -52,7 +52,7 @@ const MAX_ROTATION_DEG = 12;
 
 export interface SwipeDeckProps {
   items: ListingCardType[];
-  onOpen: (id: string) => void;
+  onOpen: (listing: { id: string; title: string }) => void;
   /** Returns false when the swipe isn't allowed (e.g. signed out) — the card snaps back. */
   onSave: (item: ListingCardType) => boolean;
   onNearEnd: () => void;
@@ -352,7 +352,7 @@ export function SwipeDeck({
               cardHeight={cardHeight}
               isTop
               dragX={dragX}
-              onOpen={() => onOpen(topItem.id)}
+              onOpen={() => onOpen(topItem)}
               onCommit={(direction) => advance(topItem, direction)}
             />
           </>

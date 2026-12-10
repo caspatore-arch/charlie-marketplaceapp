@@ -1,6 +1,6 @@
 /**
  * 2-col grid card for Browse/Saved/Profile grids.
- * Usage: <ListingCard listing={item} onPress={() => router.push(`/listing/${item.id}`)} />
+ * Usage: <ListingCard listing={item} onPress={() => router.push(listingPath(item))} />
  */
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -23,9 +23,9 @@ export interface ListingCardProps {
   onPress?: () => void;
   /**
    * Preferred in lists: pass ONE stable callback for the whole grid and the
-   * card calls it with its own id, so the memo holds across parent renders.
+   * card calls it with its own id and title, so the memo holds across parent renders.
    */
-  onPressListing?: (id: string) => void;
+  onPressListing?: (listing: { id: string; title: string }) => void;
   /**
    * Hide the seller line where it is already implied by context — your own
    * "My listings" grid, or "More from this seller" under that seller's item.
@@ -43,10 +43,11 @@ function ListingCardImpl({ listing, onPress, onPressListing, showSeller = true, 
   const price = listing.priceCents;
   const reduceMotion = useReduceMotion();
   const id = listing.id;
+  const listingTitle = listing.title;
   const handlePress = useCallback(() => {
-    if (onPressListing) onPressListing(id);
+    if (onPressListing) onPressListing({ id, title: listingTitle });
     else onPress?.();
-  }, [onPressListing, onPress, id]);
+  }, [onPressListing, onPress, id, listingTitle]);
 
   // The pickup line is the card's reason to exist: it answers "when and where
   // could I actually get this" from the grid, without opening the listing or

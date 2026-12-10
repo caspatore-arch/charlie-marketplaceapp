@@ -80,7 +80,7 @@ export function useListingShare() {
       const content = {
         title: listing.title,
         text: `${listing.title} for ${formatPrice(listing.priceCents)} on Dibbs`,
-        url: listingShareUrl(listing.id),
+        url: listingShareUrl(listing),
       };
       let via: 'share_sheet' | 'copy_link' | null = null;
 

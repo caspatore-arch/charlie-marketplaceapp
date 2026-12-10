@@ -1433,3 +1433,17 @@ export type BountyStatus = Bounty['status'];
 export type StaffShift = typeof staffShifts.$inferSelect;
 export type BountyClaim = typeof bountyClaims.$inferSelect;
 export type BountyClaimStatus = BountyClaim['status'];
+/* ------------------------------------------------------------ Waitlist */
+
+/**
+ * Emails left on the trydibbs.com waitlist by people who are not signed in.
+ * Not an account: no code is sent and nothing links it to `users`. Shown on
+ * /admin as a count, with a CSV download behind the admin password.
+ */
+export const waitlistSignups = pgTable('waitlist_signups', {
+  email: text('email').primaryKey(), // trimmed and lowercased
+  source: text('source').notNull().default('web'),
+  createdAt: ts('created_at').notNull().defaultNow(),
+});
+
+export type WaitlistSignup = typeof waitlistSignups.$inferSelect;

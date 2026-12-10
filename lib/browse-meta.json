@@ -1,0 +1,38 @@
+{
+  "all": {
+    "title": "Browse used items from University of Arizona students | Dibbs",
+    "description": "Browse secondhand clothing, shoes, dorm items, books, tech and more from University of Arizona students. Listings last 24 hours, with meetups at public campus spots."
+  },
+  "clothing": {
+    "title": "Used clothing from University of Arizona students | Dibbs",
+    "description": "Browse secondhand clothing listed by University of Arizona students. Listings last 24 hours, and you meet the seller at a public campus spot."
+  },
+  "shoes": {
+    "title": "Used shoes from University of Arizona students | Dibbs",
+    "description": "Browse secondhand shoes listed by University of Arizona students. Check the fit in person at a public campus meetup before you pay the seller."
+  },
+  "jewelry": {
+    "title": "Used jewelry from University of Arizona students | Dibbs",
+    "description": "Browse secondhand jewelry listed by University of Arizona students. Look at each piece in person at a public campus meetup before you pay."
+  },
+  "accessories": {
+    "title": "Used accessories from University of Arizona students | Dibbs",
+    "description": "Browse secondhand bags, hats, sunglasses and other accessories listed by University of Arizona students, then meet at a public campus spot."
+  },
+  "dorm": {
+    "title": "Used dorm and apartment stuff at the University of Arizona | Dibbs",
+    "description": "Browse secondhand dorm and apartment items listed by University of Arizona students, from mini fridges to desk chairs. Meet at a public campus spot."
+  },
+  "books": {
+    "title": "Used textbooks and books from University of Arizona students | Dibbs",
+    "description": "Browse used textbooks and books listed by University of Arizona students. Listings last 24 hours, and you hand off the book in person on campus."
+  },
+  "tech": {
+    "title": "Used tech and electronics from University of Arizona students | Dibbs",
+    "description": "Browse secondhand electronics listed by University of Arizona students, from laptops to headphones. Test the item in person at a public campus meetup."
+  },
+  "other": {
+    "title": "Other used items from University of Arizona students | Dibbs",
+    "description": "Browse everything else students list on Dibbs, like bikes, sports gear and game day items. Listings last 24 hours, with campus meetups."
+  }
+}

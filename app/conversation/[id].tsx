@@ -36,6 +36,7 @@ import { confirmAction } from '@/utils/confirm';
 import { MessageBubble } from '@/components/MessageBubble';
 import { ReservationStatusPill } from '@/components/ReservationStatusPill';
 import { trpc, resolveMediaUrl } from '@/lib/trpc';
+import { listingPath } from '@/lib/urls';
 import { useAuth } from '@/hooks/useAuth';
 import { colors, radius, space, minTouchHeight } from '@/constants/theme';
 import { formatMeetupTime, formatPrice } from '@/utils/format';
@@ -261,7 +262,7 @@ export default function ConversationScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`View listing ${convo.listing.title}`}
-          onPress={() => router.push(`/listing/${convo.listing.id}`)}
+          onPress={() => router.push(listingPath(convo.listing) as never)}
           style={styles.listingBar}
         >
           <Image

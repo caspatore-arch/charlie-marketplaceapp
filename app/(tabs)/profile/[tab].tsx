@@ -9,7 +9,7 @@
  * the three seeded identities in CONTRACT.md. Sign out and Close account live
  * in Settings.
  */
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
@@ -24,14 +24,17 @@ import { RecommendationsRow } from '@/components/profile/RecommendationsRow';
 import { BountyLinkRows } from '@/components/bounties/BountyLinkRows';
 import { InboxLinkRow } from '@/components/inbox/InboxLinkRow';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
-import { ProfileContent } from '@/components/profile/ProfileContent';
+import { ProfileContent, type ProfileContentTab } from '@/components/profile/ProfileContent';
 import { FollowListPanel, type FollowDirection } from '@/components/profile/FollowListPanel';
 import { useAvatarUpload } from '@/components/profile/useAvatarUpload';
 import { TrustBlock } from '@/components/TrustSignals';
 import { useAuth } from '@/hooks/useAuth';
+import { useUrlSegment } from '@/hooks/useUrlSegment';
 import { trpc } from '@/lib/trpc';
 import { colors, space } from '@/constants/theme';
 import { Settings } from 'lucide-react-native';
+
+const PROFILE_TABS = ['listings', 'archive', 'posts', 'comments', 'followers', 'following'] as const;
 
 const DEV_TEST_USERS = [
   { id: '00000000-0000-4000-8000-000000000001', label: 'Maya Test' },
@@ -90,7 +93,12 @@ function SignedInProfile({
   const savedQuery = trpc.listing.saved.useQuery();
   const isModeratorQuery = trpc.moderation.isModerator.useQuery();
   const avatar = useAvatarUpload();
-  const [openList, setOpenList] = useState<FollowDirection | null>(null);
+  // The tab is the last path segment (/profile/archive). `followers` and
+  // `following` open the people panel over the Listings tab; closing it goes
+  // back to /profile/listings. An unknown segment shows Listings.
+  const [segment, setSegment] = useUrlSegment('tab', PROFILE_TABS, 'listings');
+  const openList: FollowDirection | null = segment === 'followers' || segment === 'following' ? segment : null;
+  const contentTab: ProfileContentTab = segment === 'followers' || segment === 'following' ? 'listings' : segment;
 
   const me = selfQuery.data;
   const firstName = displayName.split(' ')[0] || displayName;
@@ -110,7 +118,7 @@ function SignedInProfile({
         followerCount={me?.followerCount ?? 0}
         followingCount={me?.followingCount ?? 0}
         openList={openList}
-        onToggleList={(d) => setOpenList((cur) => (cur === d ? null : d))}
+        onToggleList={(d) => setSegment(openList === d ? 'listings' : d)}
         onChangePhoto={avatar.pick}
         uploading={avatar.uploading}
         uploadError={avatar.error}
@@ -148,7 +156,7 @@ function SignedInProfile({
 
       <SavedLinkRow count={savedQuery.data?.length} />
 
-      <ProfileContent userId={userId} isSelf firstName={firstName} />
+      <ProfileContent userId={userId} isSelf firstName={firstName} tab={contentTab} onTabChange={setSegment} />
 
       <View style={styles.inboxLink}>
         <InboxLinkRow />

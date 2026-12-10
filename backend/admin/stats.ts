@@ -11,7 +11,7 @@ import { and, count, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-o
 
 import { env } from '../env';
 import { db, dbKind } from '../db/client';
-import { communityPosts, dibbsOfferRequests, listings, messages, users } from '../db/schema';
+import { communityPosts, dibbsOfferRequests, listings, messages, users, waitlistSignups } from '../db/schema';
 import { OPEN_STATUSES } from '../dibbs/rules';
 import { resolveEmailMode } from '../email/provider';
 import { getVisitStats } from './visits';
@@ -147,6 +147,14 @@ export async function getAdminStats() {
       getVisitStats(DAYS),
     ]);
     const dibbsOffers = await dibbsOfferCounts();
+    // Waitlist: counts only here. The emails themselves are in /admin/waitlist.csv.
+    const [[wlTotal], [wlWeek]] = await Promise.all([
+      ctx.db.select({ n: count() }).from(waitlistSignups),
+      ctx.db
+        .select({ n: count() })
+        .from(waitlistSignups)
+        .where(sql`${waitlistSignups.createdAt} >= now() - interval '7 days'`),
+    ]);
 
     // Fill gaps so the chart always shows all 30 days, zeros included.
     const byDay = new Map(daily.map((d) => [d.day, Number(d.n)]));
@@ -181,6 +189,7 @@ export async function getAdminStats() {
         messages: Number(messageCount!.n),
       },
       dibbsOffers,
+      waitlist: { total: Number(wlTotal!.n), last7Days: Number(wlWeek!.n) },
       storage: {
         database: databaseLabel(),
         photos: photoStorageLabel(),

@@ -22,6 +22,7 @@ import { EngagementBar } from '@/components/engagement/EngagementBar';
 import { CommentPreview } from '@/components/engagement/CommentPreview';
 import { ListingComments } from '@/components/listing/ListingComments';
 import { resolveMediaUrl } from '@/lib/trpc';
+import { listingPath } from '@/lib/urls';
 import { colors, radius, space } from '@/constants/theme';
 import { formatRelative } from '@/utils/format';
 import type { CommunityPost, FeedListing } from '@/types';
@@ -37,7 +38,7 @@ export interface ListingPostProps {
 export function ListingPost({ post, listing, engagement, onPressAuthor, onOpenActions }: ListingPostProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const openListing = () => router.push(`/listing/${listing.id}`);
+  const openListing = () => router.push(listingPath(listing) as never);
   // Past its 24 hours the listing is in the Archive; its post stays up with it.
   const archived = listing.status === 'expired';
   const count = engagement.commentCount;

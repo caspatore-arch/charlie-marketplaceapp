@@ -6,7 +6,7 @@
  * conversation id or lists who someone talks to. Your own chats stay one tap
  * away on your own profile (InboxLinkRow), scoped to you on the server.
  */
-import React, { useState } from 'react';
+import React from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/Text';
@@ -17,12 +17,15 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ListingCard } from '@/components/ListingCard';
 import { trpc } from '@/lib/trpc';
+import { listingPath } from '@/lib/urls';
 import { useNow } from '@/components/community/useNow';
 import { Button } from '@/components/ui/Button';
 import { formatPrice, formatRelative } from '@/utils/format';
 import { colors, minTouchHeight, radius, space } from '@/constants/theme';
 
-type Tab = 'listings' | 'archive' | 'posts' | 'comments';
+export const PROFILE_CONTENT_TABS = ['listings', 'archive', 'posts', 'comments'] as const;
+export type ProfileContentTab = (typeof PROFILE_CONTENT_TABS)[number];
+type Tab = ProfileContentTab;
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'listings', label: 'Listings' },
@@ -35,12 +38,16 @@ export function ProfileContent({
   userId,
   isSelf,
   firstName,
+  tab: requestedTab,
+  onTabChange,
 }: {
   userId: string;
   isSelf: boolean;
   firstName: string;
+  /** The selected tab; the screen keeps it in the address (/profile/archive). */
+  tab: ProfileContentTab;
+  onTabChange: (tab: ProfileContentTab) => void;
 }) {
-  const [tab, setTab] = useState<Tab>('listings');
   const router = useRouter();
   const now = useNow();
 
@@ -64,6 +71,8 @@ export function ProfileContent({
       )
     : [];
   const tabs = isSelf ? TABS : TABS.filter((t) => t.key !== 'archive');
+  // The archive is private to its owner: someone else's /user/<id>/archive shows Listings.
+  const tab: Tab = tabs.some((t) => t.key === requestedTab) ? requestedTab : 'listings';
 
   const postsQuery = trpc.user.posts.useQuery({ userId }, { enabled: tab === 'posts' });
   const commentsQuery = trpc.user.comments.useQuery({ userId }, { enabled: tab === 'comments' });
@@ -79,7 +88,7 @@ export function ProfileContent({
               key={t.key}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              onPress={() => setTab(t.key)}
+              onPress={() => onTabChange(t.key)}
               style={[styles.tab, selected && styles.tabSelected]}
             >
               <Text variant="label" weight="600" color={selected ? 'white' : 'accentInk'} numberOfLines={1}>
@@ -116,7 +125,7 @@ export function ProfileContent({
                 <View style={styles.gridCell}>
                   <ListingCard
                     listing={item}
-                    onPress={() => router.push(`/listing/${item.id}`)}
+                    onPress={() => router.push(listingPath(item) as never)}
                     showSeller={false}
                   />
                 </View>
@@ -137,7 +146,7 @@ export function ProfileContent({
             <View style={styles.posts}>
               {archived.map((item) => (
                 <Card key={item.id} style={styles.post}>
-                  <Pressable accessibilityRole="button" onPress={() => router.push(`/listing/${item.id}`)}>
+                  <Pressable accessibilityRole="button" onPress={() => router.push(listingPath(item) as never)}>
                     <Text variant="heading" numberOfLines={2}>
                       {item.title}
                     </Text>

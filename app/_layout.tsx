@@ -109,9 +109,11 @@ export default function RootLayout() {
                   options={{ presentation: 'modal', title: 'Request meetup', headerLeft: () => <HeaderCloseButton /> }}
                 />
                 <Stack.Screen name="reservation/[id]" options={{ title: 'Meetup' }} />
-                <Stack.Screen name="inbox" options={{ title: 'Meetups & messages' }} />
+                <Stack.Screen name="inbox/index" options={{ title: 'Meetups & messages' }} />
+                <Stack.Screen name="inbox/[tab]" options={{ title: 'Meetups & messages' }} />
                 <Stack.Screen name="conversation/[id]" options={{ title: 'Conversation' }} />
-                <Stack.Screen name="user/[id]" options={{ title: 'Profile' }} />
+                <Stack.Screen name="user/[id]/index" options={{ title: 'Profile' }} />
+                <Stack.Screen name="user/[id]/[tab]" options={{ title: 'Profile' }} />
                 <Stack.Screen name="moderation" options={{ title: 'Moderation' }} />
                 <Stack.Screen name="settings" options={{ title: 'Settings' }} />
                 <Stack.Screen name="payments/[reservationId]" options={{ title: 'Payment' }} />

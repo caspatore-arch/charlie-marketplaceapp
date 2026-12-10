@@ -2,7 +2,8 @@
  * One bounty (route `/bounties/[id]`): the price, what Dibbs accepts, how it
  * works, and "I have this", which opens the three booking steps (ClaimFlow).
  */
-import React, { useState } from 'react';
+import React from 'react';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -29,7 +30,10 @@ export default function BountyScreen() {
   const router = useRouter();
   const { user, status } = useAuth();
   const requireAuth = useRequireAuth();
-  const [booking, setBooking] = useState(false);
+  // `?step=1|2|3` opens the booking steps (ClaimFlow keeps the step number);
+  // signed out, the address alone shows the button, never the steps.
+  const [stepParam, setStepParam] = useUrlParam('step', ['none', '1', '2', '3'] as const, 'none');
+  const booking = stepParam !== 'none';
 
   const bounty = trpc.bounty.byId.useQuery({ id }, { enabled: !!id });
   const slots = trpc.bounty.slots.useQuery({ bountyId: id }, { enabled: !!id });
@@ -60,7 +64,7 @@ export default function BountyScreen() {
   const b = bounty.data;
   const openBooking = () => {
     if (!requireAuth(`/bounties/${b.id}`)) return;
-    setBooking(true);
+    setStepParam('1');
   };
 
   let action: React.ReactNode;
@@ -98,7 +102,7 @@ export default function BountyScreen() {
         <CampusEmailVerify
           showExplainer={false}
           onDone={() => undefined}
-          onSkip={() => setBooking(false)}
+          onSkip={() => setStepParam('none')}
           skipLabel="Not now"
           doneLabel="Continue"
         />
@@ -110,9 +114,9 @@ export default function BountyScreen() {
         <Stack.Screen options={{ title: 'Book a meetup' }} />
         <ClaimFlow
           bounty={b}
-          onCancel={() => setBooking(false)}
+          onCancel={() => setStepParam('none')}
           onBooked={(claimId) => {
-            setBooking(false);
+            setStepParam('none');
             router.push({ pathname: '/bounties/claims/[id]', params: { id: claimId } });
           }}
         />

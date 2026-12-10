@@ -8,6 +8,7 @@
  */
 import React, { useCallback, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { useLocalSearchParams, useRouter, useIsFocused, Stack } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -49,9 +50,13 @@ export default function ReservationScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [noShowMode, setNoShowMode] = useState(false);
-  const [proposeOpen, setProposeOpen] = useState(false);
-  const [cancelOpen, setCancelOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
+  // The open sheet lives in the address (`?sheet=propose|cancel|report`). Each
+  // one only renders for a status where its action exists (see `visible` below).
+  const [sheet, setSheet] = useUrlParam('sheet', ['none', 'propose', 'cancel', 'report'] as const, 'none');
+  const proposeOpen = sheet === 'propose';
+  const cancelOpen = sheet === 'cancel';
+  const reportOpen = sheet === 'report';
+  const closeSheet = useCallback(() => setSheet('none'), [setSheet]);
 
   const invalidateAll = useCallback(() => {
     utils.reservation.byId.invalidate({ id });
@@ -83,7 +88,7 @@ export default function ReservationScreen() {
     onMutate: clearErrors,
     onSuccess: () => {
       invalidateAll();
-      setCancelOpen(false);
+      closeSheet();
     },
     onError: (err) => (cancelOpen ? onSheetError(err) : onActionError(err)),
   });
@@ -99,7 +104,7 @@ export default function ReservationScreen() {
   const reportMutation = trpc.user.report.useMutation({
     onMutate: clearErrors,
     onSuccess: () => {
-      setReportOpen(false);
+      closeSheet();
       Alert.alert('Report sent', "We'll review this account.");
     },
     onError: onSheetError,
@@ -108,7 +113,7 @@ export default function ReservationScreen() {
     onMutate: clearErrors,
     onSuccess: () => {
       invalidateAll();
-      setProposeOpen(false);
+      closeSheet();
     },
     onError: (err) => (proposeOpen ? onSheetError(err) : onActionError(err)),
   });
@@ -209,7 +214,7 @@ export default function ReservationScreen() {
             onAccept={() => acceptMutation.mutate({ id: reservation.id })}
             onPropose={() => {
               clearErrors();
-              setProposeOpen(true);
+              setSheet('propose');
             }}
             onDecline={() => declineMutation.mutate({ id: reservation.id })}
             onCancel={() => confirmCancel()}
@@ -223,7 +228,7 @@ export default function ReservationScreen() {
             error={actionError}
             onChangeProposal={() => {
               clearErrors();
-              setProposeOpen(true);
+              setSheet('propose');
             }}
             onCancel={() => confirmCancel()}
           />
@@ -242,16 +247,16 @@ export default function ReservationScreen() {
             onConfirmCode={(code) => confirmHandoffMutation.mutate({ id: reservation.id, code })}
             onReschedule={() => {
               clearErrors();
-              setProposeOpen(true);
+              setSheet('propose');
             }}
             onCancel={() => {
               clearErrors();
-              setCancelOpen(true);
+              setSheet('cancel');
             }}
             onNoShow={() => {
               clearErrors();
               setNoShowMode(true);
-              setReportOpen(true);
+              setSheet('report');
             }}
           />
         ) : null}
@@ -261,7 +266,7 @@ export default function ReservationScreen() {
             onReport={() => {
               clearErrors();
               setNoShowMode(false);
-              setReportOpen(true);
+              setSheet('report');
             }}
           />
         ) : null}
@@ -303,8 +308,11 @@ export default function ReservationScreen() {
       <HistorySection events={historyQuery.data} loading={historyQuery.isPending} timeZone={timeZone} />
 
       <ProposeSheet
-        visible={proposeOpen}
-        onClose={() => setProposeOpen(false)}
+        visible={
+          proposeOpen &&
+          (reservation.status === 'requested' || reservation.status === 'countered' || reservation.status === 'accepted')
+        }
+        onClose={() => closeSheet()}
         listingId={reservation.listingId}
         currentSpotId={reservation.spotId}
         currentCustomAddress={reservation.customAddress}
@@ -317,8 +325,8 @@ export default function ReservationScreen() {
       />
 
       <CancelSheet
-        visible={cancelOpen}
-        onClose={() => setCancelOpen(false)}
+        visible={cancelOpen && reservation.status === 'accepted'}
+        onClose={() => closeSheet()}
         onConfirm={(reason) => confirmCancel(reason)}
         loading={cancelMutation.isPending}
         error={sheetError}
@@ -326,8 +334,8 @@ export default function ReservationScreen() {
 
       <ReportSheet
         key={noShowMode ? 'no-show' : 'problem'}
-        visible={reportOpen}
-        onClose={() => setReportOpen(false)}
+        visible={reportOpen && (reservation.status === 'accepted' || reservation.status === 'completed')}
+        onClose={() => closeSheet()}
         loading={reportMutation.isPending}
         error={sheetError}
         initialReason={noShowMode ? 'no_show' : 'other'}

@@ -21,9 +21,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { Chip } from '@/components/ui/Chip';
 import { colors, radius, shadow, space } from '@/constants/theme';
 import { CATEGORIES, CATEGORY_LABELS, type Category } from '@/constants/campus';
+import type { BrowseSort } from '@/lib/urls';
 
 export type CategoryFilter = Category | 'all';
-export type BrowseSort = 'new' | 'hot';
+export type { BrowseSort };
 
 export interface FilterBarProps {
   category: CategoryFilter;

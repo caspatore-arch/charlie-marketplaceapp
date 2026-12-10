@@ -23,6 +23,7 @@
  * Follows the same Platform-branch pattern as utils/confirm.ts.
  */
 import { Platform, Share, Alert } from 'react-native';
+import { listingPath } from '@/lib/urls';
 
 function webBaseUrl(): string {
   const fromEnv = process.env.EXPO_PUBLIC_WEB_BASE_URL;
@@ -36,10 +37,10 @@ function webBaseUrl(): string {
  * origin (always on web; on native only when EXPO_PUBLIC_WEB_BASE_URL is set),
  * otherwise the dibbs:// deep link. Third-party intent URLs need the https form.
  */
-export function listingShareUrl(id: string): string {
+export function listingShareUrl(listing: { id: string; title?: string | null }): string {
   const base = webBaseUrl();
-  if (base) return `${base}/listing/${id}`;
-  return `dibbs://listing/${id}`;
+  if (base) return `${base}${listingPath(listing)}`;
+  return `dibbs://listing/${listing.id}`;
 }
 
 /** True when the OS share sheet can be opened (all native, or web with navigator.share). */
@@ -112,7 +113,7 @@ export async function shareListing(listing: { id: string; title: string }): Prom
   }
 
   // Web: build a real https:// URL.
-  const url = listingShareUrl(listing.id);
+  const url = listingShareUrl(listing);
   const shareData: ShareData = { title: listing.title, url };
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {

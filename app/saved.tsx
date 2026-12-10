@@ -18,6 +18,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ListingCard } from '@/components/ListingCard';
 import { useAuth } from '@/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
+import { listingPath } from '@/lib/urls';
 import { colors, minTouchHeight, radius, space } from '@/constants/theme';
 import type { ListingCard as ListingCardType } from '@/types';
 
@@ -74,7 +75,7 @@ export default function SavedScreen() {
   });
   const remove = useCallback((id: string) => unsave.mutate({ id, saved: false }), [unsave]);
 
-  const goToListing = useCallback((id: string) => router.push(`/listing/${id}`), [router]);
+  const goToListing = useCallback((l: { id: string; title: string }) => router.push(listingPath(l) as never), [router]);
 
   const { available, gone } = useMemo(() => {
     const all = savedQuery.data ?? [];
@@ -194,7 +195,7 @@ export default function SavedScreen() {
         ListFooterComponent={footer}
         renderItem={({ item }) => (
           <View style={styles.cell}>
-            <ListingCard listing={item} onPress={() => goToListing(item.id)} />
+            <ListingCard listing={item} onPress={() => goToListing(item)} />
             <View style={styles.metaRow}>
               <Text variant="caption" weight="600" color="accent" style={styles.expires}>
                 {expiresInLabel(item.expiresAt, now)}

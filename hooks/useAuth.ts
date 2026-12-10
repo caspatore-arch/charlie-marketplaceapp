@@ -3,6 +3,7 @@
  * this file only defines the context shape + the two hooks screens use.
  */
 import { createContext, useContext } from 'react';
+import { Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { AuthUser, PhoneVerifyResult } from '@/types';
 
@@ -62,6 +63,14 @@ export function useAuth(): AuthContextValue {
  * Returns a guard function screens call before a gated action (message seller,
  * request meetup, save, sell, etc). If signed out, it routes to sign-in with
  * `returnTo` set to the current path and returns false; otherwise returns true.
+ * On the web the only signed-out door is the waitlist, so there it routes to
+ * /welcome (which carries `returnTo` through its log-in) and no account can be
+ * created past the waitlist. Native is unchanged.
+ *
+ * On the web, a caller that passes `'/'` (e.g. Like or Save on a Browse card)
+ * means "bring me back to where I was": the return address becomes the current
+ * address, path and query (`/browse/tech?q=desk`), not the home page. Any
+ * other `returnTo` is used as given.
  *
  * Usage: `const requireAuth = useRequireAuth(); if (!requireAuth('/listing/123')) return;`
  */
@@ -71,7 +80,16 @@ export function useRequireAuth() {
 
   return function requireAuth(returnTo: string): boolean {
     if (status === 'signedIn') return true;
-    router.push({ pathname: '/auth/sign-in', params: { returnTo } });
+    if (Platform.OS === 'web') {
+      let target = returnTo;
+      if (returnTo === '/' && typeof window !== 'undefined') {
+        const here = `${window.location.pathname}${window.location.search}`;
+        if (window.location.pathname !== '/' && window.location.pathname !== '/welcome') target = here;
+      }
+      router.push({ pathname: '/welcome', params: { returnTo: target } });
+    } else {
+      router.push({ pathname: '/auth/sign-in', params: { returnTo } });
+    }
     return false;
   };
 }

@@ -16,11 +16,11 @@ import type { FeedListing } from '@/types';
 
 export interface FeedListingCardProps {
   item: FeedListing;
-  onOpen: (id: string) => void;
+  onOpen: (listing: { id: string; title: string }) => void;
 }
 
 function FeedListingCardImpl({ item, onOpen }: FeedListingCardProps) {
-  const open = useCallback(() => onOpen(item.id), [onOpen, item.id]);
+  const open = useCallback(() => onOpen({ id: item.id, title: item.title }), [onOpen, item.id, item.title]);
   const nowMs = useMinuteNow();
   // Past its 24 hours (swept to 'expired', or still 'active' awaiting the sweep).
   const archived =

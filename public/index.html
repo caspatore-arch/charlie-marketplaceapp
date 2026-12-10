@@ -7,9 +7,14 @@
 
     <!--
       Expo uses this file instead of its blank default template (see
-      docs/SEO.md). Everything in <head> is what Google, ChatGPT and link
-      previews read, because this site is a single-page app with one HTML file.
+      docs/SEO.md). The "seo:head" and "seo:body" markers below are filled in
+      per page by scripts/seo/build.mjs after the web export, from the text in
+      scripts/seo/pages.mjs. Edit the text there, not here: what sits between
+      the markers in this file is only what `npm run web` shows locally.
     -->
+    <!-- Paste the Google Search Console "HTML tag" code here if you verify that way (docs/SEO.md). -->
+
+    <!-- seo:head -->
     <title>Dibbs | Buy and sell used stuff at the University of Arizona</title>
     <meta name="description" content="Dibbs is the campus marketplace for University of Arizona students. Sell dorm furniture, textbooks, bikes and more in 24 hours, then meet the buyer at a campus spot." />
     <link rel="canonical" href="https://trydibbs.com/" />
@@ -29,8 +34,6 @@
     <meta name="twitter:title" content="Dibbs | Buy and sell used stuff at the University of Arizona" />
     <meta name="twitter:description" content="List it for 24 hours, a student books a time and a campus spot, you meet and hand it off." />
     <meta name="twitter:image" content="https://trydibbs.com/og-image.png" />
-
-    <!-- Paste the Google Search Console "HTML tag" code here if you verify that way (docs/SEO.md). -->
 
     <script type="application/ld+json">
       {
@@ -54,6 +57,7 @@
         ]
       }
     </script>
+    <!-- /seo:head -->
 
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
@@ -101,6 +105,7 @@
     <div id="root">
       <div class="seo-shell">
         <main>
+          <!-- seo:body -->
           <h1>Dibbs: buy and sell used stuff at the University of Arizona</h1>
           <p>
             Dibbs is a campus marketplace for UArizona students. Sell the mini fridge, desk chair,
@@ -122,6 +127,7 @@
             <a href="/why-dibbs">Why Dibbs</a> &middot; <a href="/legal/terms">Terms</a> &middot;
             <a href="/legal/privacy">Privacy</a>
           </p>
+          <!-- /seo:body -->
         </main>
       </div>
     </div>

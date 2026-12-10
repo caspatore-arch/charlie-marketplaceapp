@@ -20,7 +20,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { ChevronRight, Layers, Send, Tag } from 'lucide-react-native';
 import { Text } from '@/components/ui/Text';
@@ -32,7 +32,9 @@ import { TextLink } from '@/components/ui/TextLink';
 import { GuardedCloseButton } from '@/components/sell/GuardedCloseButton';
 import { ListingForm, type ListingFormSubmitValues } from '@/components/sell/ListingForm';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { trpc } from '@/lib/trpc';
+import { listingPath } from '@/lib/urls';
 import { confirmAction } from '@/utils/confirm';
 import { FirstPostTutorial } from '@/components/sell/FirstPostTutorial';
 import { PostPublishModal, type PublishedListing } from '@/components/share/PostPublishModal';
@@ -65,13 +67,13 @@ export default function NewListingScreen() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [published, setPublished] = useState<PublishedListing | null>(null);
   const [tipsReplay, setTipsReplay] = useState(0);
-  // `?mode=list` skips the choice and goes straight to the public listing form.
-  const { mode: modeParam } = useLocalSearchParams<{ mode?: string }>();
-  const [mode, setMode] = useState<'choose' | 'list'>(modeParam === 'list' || modeParam === 'both' ? 'list' : 'choose');
+  // `?mode=` lives in the address: `choose` (no param) shows the three-card
+  // choice, `list` and `both` go straight to the public listing form.
+  const [mode, setMode] = useUrlParam('mode', ['choose', 'list', 'both'] as const, 'choose');
   // "Also get a Dibbs offer": unchecked by default. One request id per form,
   // so a retry can never create a second request.
   // Only "Do both" starts this ticked; plain "List on Dibbs" leaves it unticked.
-  const [alsoDibbs, setAlsoDibbs] = useState(modeParam === 'both');
+  const [alsoDibbs, setAlsoDibbs] = useState(mode === 'both');
   const alsoDibbsAtSubmit = useRef(false);
   const [dibbsRequestId] = useState(() => Crypto.randomUUID());
   const dibbsCreate = trpc.dibbsOffer.create.useMutation();
@@ -145,9 +147,9 @@ export default function NewListingScreen() {
 
   function viewPublished() {
     if (!published) return;
-    const id = published.id;
+    const target = listingPath(published);
     setPublished(null);
-    router.replace(`/listing/${id}`);
+    router.replace(target as never);
   }
 
   function backToFeed() {
@@ -244,7 +246,7 @@ export default function NewListingScreen() {
         <Card
           onPress={() => {
             setAlsoDibbs(true);
-            setMode('list');
+            setMode('both');
           }}
           style={styles.choiceCard}
           accessibilityLabel="Do both. List it for everyone on campus and also send it privately to the Dibbs team for an estimate."

@@ -38,7 +38,7 @@ export function PostPublishModal({ listing, onViewListing, onBackToFeed }: Props
   const content = {
     title: listing.title,
     text: `${listing.title} for ${formatPrice(listing.priceCents)} on Dibbs`,
-    url: listingShareUrl(listing.id),
+    url: listingShareUrl(listing),
   };
 
   return (

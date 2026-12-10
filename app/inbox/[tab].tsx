@@ -22,14 +22,16 @@ import { ConversationRow } from '@/components/inbox/ConversationRow';
 import { ReservationRow } from '@/components/inbox/ReservationRow';
 import { OFFERS_ENABLED } from '@/constants/features';
 import { useAuth } from '@/hooks/useAuth';
+import { useUrlSegment } from '@/hooks/useUrlSegment';
 import { trpc } from '@/lib/trpc';
+import { listingPath } from '@/lib/urls';
 import { confirmAction } from '@/utils/confirm';
 import { colors, space } from '@/constants/theme';
 import type { ConversationSummary, OfferWithContext, ReservationDetail } from '@/types';
 
 const POLL_MS = 10_000;
 
-type Tab = 'meetups' | 'offers' | 'messages';
+const INBOX_TABS = ['meetups', 'offers', 'messages'] as const;
 
 export default function InboxScreen() {
   const { status } = useAuth();
@@ -66,7 +68,8 @@ export default function InboxScreen() {
 }
 
 function SignedInInbox() {
-  const [tab, setTab] = useState<Tab>('meetups');
+  // The tab is the last path segment (/inbox/offers); an unknown one shows Meetups.
+  const [tab, setTab] = useUrlSegment('tab', INBOX_TABS, 'meetups');
   const router = useRouter();
   const isFocused = useIsFocused();
   const { user } = useAuth();
@@ -184,7 +187,7 @@ function SignedInInbox() {
           onRefresh={onRefresh}
           busyId={busyOfferId}
           actionError={offerError}
-          onOpen={(o) => router.push(`/listing/${o.listingId}`)}
+          onOpen={(o) => router.push(listingPath({ id: o.listingId, title: o.listing?.title }) as never)}
           onAccept={onAccept}
           onDecline={onDecline}
         />

@@ -3,9 +3,9 @@
  * this campus. Booking one needs a verified account. Anything without a posted
  * price goes to the Call Dibbs tab through the pinned card.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -24,6 +24,7 @@ import { PAYMENT_RULE, type BountySummary } from '@/components/bounties/copy';
 import { CATEGORIES, CATEGORY_LABELS, CONDITION_LABELS, DEFAULT_CAMPUS_SLUG, type Category } from '@/constants/campus';
 import { colors, radius, space } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { resolveMediaUrl, trpc } from '@/lib/trpc';
 import { formatPrice } from '@/utils/format';
 
@@ -34,13 +35,30 @@ export default function BountiesScreen() {
   const campusId =
     user?.campusId ?? (campuses.data?.find((c) => c.slug === DEFAULT_CAMPUS_SLUG) ?? campuses.data?.[0])?.id;
 
-  const [category, setCategory] = useState<Category | 'all'>('all');
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
+  // Category and search live in the address (`/bounties?category=tech&q=desk`)
+  // so a filtered view can be linked; defaults are left out. Typing updates
+  // the input at once and the address (and so the query) after a short pause.
+  const [category, setCategory] = useUrlParam('category', ['all', ...CATEGORIES] as readonly (Category | 'all')[], 'all');
+  const params = useLocalSearchParams<{ q?: string | string[] }>();
+  const navigation = useNavigation();
+  const search = (Array.isArray(params.q) ? params.q[0] : params.q)?.trim() ?? '';
+  const [searchInput, setSearchInput] = useState(search);
+  const setSearch = useCallback(
+    (next: string) =>
+      (navigation as unknown as { setParams: (p: Record<string, unknown>) => void }).setParams({
+        q: next || undefined,
+      }),
+    [navigation],
+  );
   useEffect(() => {
-    const handle = setTimeout(() => setSearch(searchInput.trim()), 300);
+    const handle = setTimeout(() => {
+      const next = searchInput.trim();
+      if (next !== search) setSearch(next);
+    }, 300);
     return () => clearTimeout(handle);
-  }, [searchInput]);
+    // `search` is deliberately not a dependency: only typing starts the timer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchInput, setSearch]);
 
   const query = trpc.bounty.list.useQuery(
     { campusId: campusId ?? '', category: category === 'all' ? undefined : category, search: search || undefined },

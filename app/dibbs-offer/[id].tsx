@@ -49,11 +49,12 @@ import { exactMeetupTime, shortDate, zoneAbbreviation } from '@/components/booki
 import { CONDITION_LABELS, type Condition } from '@/constants/campus';
 import { colors, radius, space } from '@/constants/theme';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { resolveMediaUrl, trpc } from '@/lib/trpc';
 import { MAX_REQUEST_PHOTOS, MAX_REQUEST_VIDEOS } from '@/lib/privateMedia';
 import { confirmAction } from '@/utils/confirm';
 
-type View_ = 'main' | 'agree' | 'suggest';
+const VIEWS = ['main', 'agree', 'suggest'] as const;
 
 export default function DibbsOfferRequestScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -111,7 +112,8 @@ export default function DibbsOfferRequestScreen() {
 function Detail({ detail, stale, onRetry }: { detail: DibbsOfferDetail; stale: boolean; onRetry: () => void }) {
   const router = useRouter();
   const utils = trpc.useUtils();
-  const [view, setView] = useState<View_>('main');
+  // Agree / suggest-a-time screen lives in the address (`?view=agree|suggest`); it needs an estimate, else the page shows.
+  const [view, setView] = useUrlParam('view', VIEWS, 'main');
   const [error, setError] = useState<ServerErrorLike | null>(null);
   const tz = detail.timezone;
 

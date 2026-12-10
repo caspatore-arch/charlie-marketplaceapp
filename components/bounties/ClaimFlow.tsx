@@ -5,6 +5,7 @@
  * only the server's open staff times can be picked.
  */
 import React, { useMemo, useState } from 'react';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -43,7 +44,11 @@ export function ClaimFlow({
   const utils = trpc.useUtils();
   const slots = trpc.bounty.slots.useQuery({ bountyId: bounty.id }, { refetchOnMount: 'always' });
   const claim = trpc.bounty.claim.useMutation();
-  const [step, setStep] = useState(0);
+  // The step lives in the address as `?step=1|2|3` (the screen treats any step
+  // as "booking open"). A step that needs earlier answers falls back below, so
+  // opening `?step=3` cold shows the first step.
+  const [stepParam, setStepParam] = useUrlParam('step', ['none', '1', '2', '3'] as const, 'none');
+  const rawStep = stepParam === 'none' ? 0 : Number(stepParam) - 1;
   const [tried, setTried] = useState(false);
   const [condition, setCondition] = useState<Condition>();
   const [note, setNote] = useState('');
@@ -67,10 +72,11 @@ export function ClaimFlow({
     time: pickedStart ? undefined : 'Pick a time to meet.',
   };
   const left = Object.values(errors).filter(Boolean).length;
+  const step = rawStep >= 1 && !condition ? 0 : rawStep >= 2 && left > 0 ? 1 : rawStep;
 
   const go = (next: number) => {
     setTried(false);
-    setStep(next);
+    setStepParam(String(next + 1) as '1' | '2' | '3');
   };
 
   const book = () => {

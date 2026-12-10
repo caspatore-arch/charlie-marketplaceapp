@@ -14,6 +14,7 @@ import { offerRouter } from './routes/offer';
 import { paymentRouter } from './routes/payment';
 import { reservationRouter } from './routes/reservation';
 import { userRouter } from './routes/user';
+import { waitlistRouter } from './routes/waitlist';
 
 export const appRouter = router({
   auth: authRouter,
@@ -33,6 +34,7 @@ export const appRouter = router({
   dibbsStaff: dibbsStaffRouter,
   bounty: bountyRouter,
   bountyStaff: bountyStaffRouter,
+  waitlist: waitlistRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -14,6 +14,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Linking, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { Image } from 'expo-image';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -77,7 +78,24 @@ export default function BookingScreen() {
   const requireAuth = useRequireAuth();
   const utils = trpc.useUtils();
 
-  const [step, setStep] = useState<'pick' | 'confirm' | 'done'>('pick');
+  // `pick` and `confirm` live in the address (`&step=confirm`); `confirm` needs
+  // a chosen time and place, which are not in the address, so opening it cold
+  // falls back to `pick` (see the render below). `done` holds the booking
+  // result and so stays in memory only.
+  const [urlStep, setUrlStep] = useUrlParam('step', ['pick', 'confirm'] as const, 'pick');
+  const [finished, setFinished] = useState(false);
+  const step: 'pick' | 'confirm' | 'done' = finished ? 'done' : urlStep;
+  const setStep = useCallback(
+    (next: 'pick' | 'confirm' | 'done') => {
+      if (next === 'done') {
+        setFinished(true);
+        setUrlStep('pick');
+      } else {
+        setUrlStep(next);
+      }
+    },
+    [setUrlStep],
+  );
   const [booked, setBooked] = useState<BookedSummary | null>(null);
   const [startsAt, setStartsAt] = useState<string | undefined>();
   const [spotId, setSpotId] = useState<string | undefined>();
@@ -175,7 +193,7 @@ export default function BookingScreen() {
     setError(null);
     setJustTaken(false);
     setStep('confirm');
-  }, [pickedStart, spotId]);
+  }, [pickedStart, spotId, setStep]);
 
   const confirm = useCallback(() => {
     if (!listingId || !pickedStart || !spotId) return;

@@ -69,3 +69,5 @@ jobs:
         run: npm run test:auth-hardening
       - name: Handoff code can't be guessed
         run: npm run test:handoff-code
+      - name: Addresses (URL map)
+        run: npm run test:urls

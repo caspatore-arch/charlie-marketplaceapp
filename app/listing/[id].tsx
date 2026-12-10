@@ -9,12 +9,13 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useIsFocused, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Heart, MessageCircle, Share as ShareIcon } from 'lucide-react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -46,6 +47,9 @@ import { ReportSheet } from '@/components/browse/ReportSheet';
 import { expiresInLabel, expiresSoon } from '@/components/browse/expiry';
 import { OFFERS_ENABLED } from '@/constants/features';
 import { trpc } from '@/lib/trpc';
+import { useUrlParam } from '@/hooks/useUrlParam';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { listingIdFromParam, listingPath } from '@/lib/urls';
 import { useAuth, useRequireAuth } from '@/hooks/useAuth';
 import { confirmAction } from '@/utils/confirm';
 import { shareListing } from '@/utils/shareListing';
@@ -58,8 +62,14 @@ function formatWindowEnd(iso: string, timeZone?: string): string {
 }
 
 export default function ListingDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // The address is `/listing/<slug>-<uuid>` (or a bare uuid from an old link);
+  // the id is the uuid at its end. No uuid means not found, and no request.
+  const { id: idParam } = useLocalSearchParams<{ id: string | string[] }>();
+  const rawId = Array.isArray(idParam) ? idParam[0] : idParam;
+  const id = listingIdFromParam(rawId) ?? undefined;
   const router = useRouter();
+  const navigation = useNavigation();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const requireAuth = useRequireAuth();
   const { status: authStatus, user } = useAuth();
@@ -67,9 +77,11 @@ export default function ListingDetailScreen() {
   const meetupsRef = useRef<View>(null);
   const utils = trpc.useUtils();
 
-  const [reportOpen, setReportOpen] = useState(false);
-  const [storyOpen, setStoryOpen] = useState(false);
-  const [offerOpen, setOfferOpen] = useState(false);
+  // The open sheet lives in the address (`?sheet=offer|report|share`) so the
+  // link restores it. Offer and report need an account: they only render when
+  // signed in, so a signed-out visitor opening such an address sees the page.
+  const [sheet, setSheet] = useUrlParam('sheet', ['none', 'offer', 'report', 'share'] as const, 'none');
+  const closeSheet = useCallback(() => setSheet('none'), [setSheet]);
   const [offerError, setOfferError] = useState<ServerErrorLike | null>(null);
   const [offersActionError, setOffersActionError] = useState<ServerErrorLike | null>(null);
   const [busyOfferId, setBusyOfferId] = useState<string | null>(null);
@@ -81,8 +93,28 @@ export default function ListingDetailScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  const listingQuery = trpc.listing.byId.useQuery({ id }, { enabled: !!id });
+  const listingQuery = trpc.listing.byId.useQuery({ id: id ?? '' }, { enabled: !!id });
   const listing = listingQuery.data;
+
+  // Once the listing is known, make the address the canonical readable one
+  // (`<slug>-<uuid>`) for a bare uuid or a stale slug. setParams on this
+  // screen's own route replaces the history entry, keeps the other params
+  // (`?sheet=`), and neither remounts nor refetches (the query key is the
+  // uuid). Only the focused screen writes, so a late run can't touch another.
+  const canonicalParam = listing ? listingPath(listing).slice('/listing/'.length) : null;
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !isFocused || !canonicalParam || rawId === canonicalParam) return;
+    (navigation as unknown as { setParams: (p: Record<string, unknown>) => void }).setParams({ id: canonicalParam });
+  }, [isFocused, canonicalParam, rawId, navigation]);
+
+  usePageMeta({
+    title: listing ? `${listing.title} | Dibbs` : undefined,
+    description: listing
+      ? `${listing.title} for ${formatPrice(listing.priceCents)}. ${conditionLabel(listing.condition)} condition, ${categoryLabel(listing.category)}. Listed on Dibbs.`
+      : undefined,
+    canonicalPath: listing ? listingPath(listing) : undefined,
+    noindex: true,
+  });
 
   const campusesQuery = trpc.campus.list.useQuery();
 
@@ -121,7 +153,7 @@ export default function ListingDetailScreen() {
 
   const createOfferMutation = trpc.offer.create.useMutation({
     onSuccess: async () => {
-      setOfferOpen(false);
+      closeSheet();
       setOfferError(null);
       await refreshOffers();
     },
@@ -176,7 +208,7 @@ export default function ListingDetailScreen() {
 
   const reportMutation = trpc.user.report.useMutation({
     onSuccess: () => {
-      setReportOpen(false);
+      closeSheet();
       Alert.alert('Report submitted', 'Thanks — our team will take a look.');
     },
     onError: (err) => Alert.alert('Could not submit report', err.message),
@@ -225,8 +257,8 @@ export default function ListingDetailScreen() {
     if (!id) return;
     if (!requireAuth(`/listing/${id}`)) return;
     setOfferError(null);
-    setOfferOpen(true);
-  }, [id, requireAuth]);
+    setSheet('offer');
+  }, [id, requireAuth, setSheet]);
 
   const onAcceptOffer = useCallback(
     (offer: { id: string; amountCents: number; buyer: { displayName: string } }) => {
@@ -272,8 +304,8 @@ export default function ListingDetailScreen() {
   const onReport = useCallback(() => {
     if (!id) return;
     if (!requireAuth(`/listing/${id}`)) return;
-    setReportOpen(true);
-  }, [id, requireAuth]);
+    setSheet('report');
+  }, [id, requireAuth, setSheet]);
 
   const submitReport = useCallback(
     (reason: ReportReason, details?: string) => {
@@ -282,6 +314,14 @@ export default function ListingDetailScreen() {
     },
     [id, reportMutation],
   );
+
+  if (!id) {
+    return (
+      <Screen>
+        <EmptyState title="Item not found" body="This listing may have been removed." />
+      </Screen>
+    );
+  }
 
   if (listingQuery.isPending) {
     return (
@@ -628,7 +668,7 @@ export default function ListingDetailScreen() {
                   <View style={styles.sellerListCell}>
                     <ListingCard
                       listing={item}
-                      onPress={() => router.push(`/listing/${item.id}`)}
+                      onPress={() => router.push(listingPath(item) as never)}
                       showSeller={false}
                     />
                   </View>
@@ -670,7 +710,7 @@ export default function ListingDetailScreen() {
             <Button
               title="Share to your story"
               variant="ghost"
-              onPress={() => setStoryOpen(true)}
+              onPress={() => setSheet('share')}
               accessibilityLabel="Share this listing to your story"
               style={styles.storyBtn}
             />
@@ -679,14 +719,14 @@ export default function ListingDetailScreen() {
             <Button
               title="Edit listing"
               variant="secondary"
-              onPress={() => router.push(`/listing/${listing.id}/edit`)}
+              onPress={() => router.push(`${listingPath(listing)}/edit` as never)}
               style={styles.footerBtnFlex}
             />
             {listing.status === 'expired' ? (
               // The edit screen holds the relist control (pick times, new 24 hours).
               <Button
                 title="Relist"
-                onPress={() => router.push(`/listing/${listing.id}/edit`)}
+                onPress={() => router.push(`${listingPath(listing)}/edit` as never)}
                 style={styles.footerBtnFlex}
                 accessibilityLabel="Relist for another 24 hours"
               />
@@ -799,8 +839,8 @@ export default function ListingDetailScreen() {
 
       {OFFERS_ENABLED ? (
       <OfferSheet
-        visible={offerOpen}
-        onClose={() => setOfferOpen(false)}
+        visible={sheet === 'offer' && authStatus === 'signedIn' && !isSeller}
+        onClose={closeSheet}
         askingPriceCents={listing.priceCents}
         submitting={createOfferMutation.isPending}
         serverError={offerError}
@@ -823,15 +863,15 @@ export default function ListingDetailScreen() {
 
       <StoryShareModal
         listing={
-          storyOpen
+          sheet === 'share' && isSeller && (listing.status === 'active' || listing.status === 'reserved')
             ? { title: listing.title, priceCents: listing.priceCents, coverPhotoUrl: listing.coverPhotoUrl ?? null }
             : null
         }
-        onClose={() => setStoryOpen(false)}
+        onClose={closeSheet}
       />
       <ReportSheet
-        visible={reportOpen}
-        onClose={() => setReportOpen(false)}
+        visible={sheet === 'report' && authStatus === 'signedIn'}
+        onClose={closeSheet}
         onSubmit={submitReport}
         loading={reportMutation.isPending}
       />

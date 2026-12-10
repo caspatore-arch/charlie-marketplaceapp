@@ -13,6 +13,10 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { desc } from 'drizzle-orm';
+
+import { db } from '../db/client';
+import { waitlistSignups } from '../db/schema';
 
 import { rateLimit } from '../ratelimit';
 import { searchAccessUsers, searchQuery, setAccessInput, setPostingAccess } from './access';
@@ -125,6 +129,24 @@ adminApp.get('/stats.json', async (c) => {
   const password = adminPassword()!;
   if (!signedIn(c, password)) return c.json({ error: 'Signed out' }, 401);
   return c.json(await getAdminStats());
+});
+
+// Waitlist emails as a CSV download. Same sign-in check as stats, and limited
+// like the account search.
+adminApp.get('/waitlist.csv', rateLimit('admin.waitlist.ip', 30, 60_000));
+adminApp.get('/waitlist.csv', async (c) => {
+  const password = adminPassword()!;
+  if (!signedIn(c, password)) return c.redirect('/admin', 303);
+  const rows = await db
+    .select({ email: waitlistSignups.email, createdAt: waitlistSignups.createdAt })
+    .from(waitlistSignups)
+    .orderBy(desc(waitlistSignups.createdAt));
+  // Quote every cell, and defuse a leading = + - @ so a spreadsheet won't run it.
+  const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  const csv = ['email,joined', ...rows.map((r) => `${cell(r.email)},${cell(r.createdAt.toISOString())}`)].join('\r\n');
+  c.header('Content-Type', 'text/csv; charset=utf-8');
+  c.header('Content-Disposition', 'attachment; filename="dibbs-waitlist.csv"');
+  return c.body(csv);
 });
 
 // Posting access (who may buy, sell, offer, book and post). Same sign-in

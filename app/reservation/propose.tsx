@@ -15,6 +15,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { Image } from 'expo-image';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -61,7 +62,23 @@ export default function ProposeMeetupScreen() {
   const requireAuth = useRequireAuth();
   const utils = trpc.useUtils();
 
-  const [step, setStep] = useState<'pick' | 'confirm' | 'done'>('pick');
+  // `pick` and `confirm` live in the address (`&step=confirm`); `confirm` needs
+  // a chosen time and place that are not in the address, so opening it cold
+  // shows `pick`. `done` holds the sent request and stays in memory only.
+  const [urlStep, setUrlStep] = useUrlParam('step', ['pick', 'confirm'] as const, 'pick');
+  const [finished, setFinished] = useState(false);
+  const step: 'pick' | 'confirm' | 'done' = finished ? 'done' : urlStep;
+  const setStep = useCallback(
+    (next: 'pick' | 'confirm' | 'done') => {
+      if (next === 'done') {
+        setFinished(true);
+        setUrlStep('pick');
+      } else {
+        setUrlStep(next);
+      }
+    },
+    [setUrlStep],
+  );
   const [startsAt, setStartsAt] = useState<string | undefined>();
   const [spotId, setSpotId] = useState<string | undefined>();
   const [customAddress, setCustomAddress] = useState<ResolvedCustomAddress | null>(null);
@@ -130,7 +147,7 @@ export default function ProposeMeetupScreen() {
     }
     setError(null);
     setStep('confirm');
-  }, [pickedStart, placeReady]);
+  }, [pickedStart, placeReady, setStep]);
 
   const confirm = useCallback(() => {
     if (!listingId || !pickedStart || !placeReady) return;

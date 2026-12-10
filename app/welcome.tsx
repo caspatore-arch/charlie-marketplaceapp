@@ -1,16 +1,20 @@
 /**
- * The front door of trydibbs.com: create an account or log in.
+ * The front door of trydibbs.com: join the waitlist, or log in.
  *
- * This replaces the old static waitlist page (waitlist/index.html) and keeps
- * its look on purpose — full-bleed brand-red band with the white wordmark,
- * "How it works" steps, the account card lapping onto the band, and the
- * "What Dibbs is not" strip. The card is the real sign-in flow, so signing up
- * here creates an account instead of joining a list.
+ * Keeps the old waitlist page's look on purpose — full-bleed brand-red band
+ * with the white wordmark, "How it works" steps, the card lapping onto the
+ * band, and the "What Dibbs is not" strip.
+ *
+ * The card leads with an email-only waitlist (owner, 2026-11-09): visitors
+ * leave an email and no account is made. "Log in" still opens the real
+ * sign-in for existing members and the team.
  *
  * Where people go next:
- * - new account  -> /create-profile (photo, name, bio), then the app
- * - existing     -> the app
- * - already signed in when they land here -> the app, no card needed
+ * - waitlist     -> stays here, "You're on the list"
+ * - log in       -> where they were headed (`returnTo`, else the app), or
+ *                   /create-profile if the email was new
+ * - already signed in when they land here -> same, no card needed
+ * - "Browse what's for sale" -> /browse, read-only until they are in
  *
  * Copy stays plain: a campus email proves you are a student there, not that
  * you are trustworthy, and Dibbs holds no money.
@@ -19,13 +23,15 @@ import React, { useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Camera } from 'lucide-react-native';
-import { Redirect, Stack, useRouter } from 'expo-router';
+import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Text } from '@/components/ui/Text';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { TextLink } from '@/components/ui/TextLink';
 import { useReduceMotion } from '@/components/browse/useReduceMotion';
+import { safeReturnTo } from '@/components/auth/helpers';
 import { AuthMethods } from '@/components/auth/AuthMethods';
-import type { AuthFinish, AuthMode } from '@/components/auth/EmailAuthFlow';
+import { WaitlistForm } from '@/components/auth/WaitlistForm';
+import type { AuthFinish } from '@/components/auth/EmailAuthFlow';
 import { useAuth } from '@/hooks/useAuth';
 import { colors, radius, shadow, space } from '@/constants/theme';
 
@@ -90,16 +96,18 @@ export default function WelcomeScreen() {
   const cardRef = useRef<View>(null);
   const reduceMotion = useReduceMotion();
   const { status } = useAuth();
-  const [mode, setMode] = useState<AuthMode>('signup');
-  // Set when they came in through a "Get a Dibbs offer" button, so signing up
-  // lands them on the photo form instead of the feed.
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
+  const next = safeReturnTo(Array.isArray(returnTo) ? returnTo[0] : returnTo);
+  const [mode, setMode] = useState<'waitlist' | 'login'>('waitlist');
+  // Set when they came in through a "Get a Dibbs offer" button, so the card
+  // mentions offers and a log-in lands them on the photo form.
   const [wantsOffer, setWantsOffer] = useState(false);
   // Once the card finishes we navigate ourselves; this stops the signed-in
   // redirect below from racing it and skipping profile setup.
   const [finishing, setFinishing] = useState(false);
 
   // A returning visitor with a live session skips the front door.
-  if (status === 'signedIn' && !finishing) return <Redirect href="/" />;
+  if (status === 'signedIn' && !finishing) return <Redirect href={next as never} />;
 
   // Measure the target against the scroll content itself, so the offset is in
   // one coordinate frame no matter how deeply the target is nested.
@@ -118,64 +126,47 @@ export default function WelcomeScreen() {
     if (wantsOffer) {
       router.replace(isNewAccount ? '/create-profile?next=offer' : '/dibbs-offer/new');
     } else {
-      router.replace(isNewAccount ? '/create-profile' : '/');
+      router.replace((isNewAccount ? '/create-profile' : next) as never);
     }
   };
 
   const startOffer = () => {
     setWantsOffer(true);
-    setMode('signup');
+    setMode('waitlist');
     scrollToRef(cardRef);
   };
 
   const card = (
     <View style={[styles.card, wide ? styles.cardWide : null]}>
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {(['signup', 'login'] as const).map((m) => {
-          const active = mode === m;
-          return (
-            <Pressable
-              key={m}
-              onPress={() => setMode(m)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={[styles.tab, active ? styles.tabActive : null]}
-            >
-              <Text variant="label" weight={active ? '700' : '600'} color={active ? 'ink' : 'inkMuted'}>
-                {m === 'signup' ? 'Create account' : 'Log in'}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
       <Text variant="displaySm" accessibilityRole="header">
-        {mode === 'signup' ? 'Make your Dibbs account' : 'Welcome back'}
+        {mode === 'waitlist' ? 'Join the waitlist' : 'Welcome back'}
       </Text>
 
       <Text variant="body" color="inkMuted">
-        {wantsOffer
-          ? 'Make a free account, then send your photos to the Dibbs team for an offer.'
-          : 'Sign in with your email to buy, sell and book a meetup. It is free, and sellers keep 100%.'}
+        {mode === 'login'
+          ? 'Log in with the email on your Dibbs account.'
+          : wantsOffer
+            ? 'Dibbs offers open with the app. Leave your email and we’ll tell you when you can send the team a photo.'
+            : 'Dibbs is opening at UArizona soon. Leave your email and we’ll tell you when you can buy and sell.'}
       </Text>
 
-      {status === 'loading' || finishing ? (
+      {mode === 'waitlist' ? (
+        <WaitlistForm />
+      ) : status === 'loading' || finishing ? (
         <View style={styles.loading}>
           <Skeleton height={48} />
           <Skeleton height={52} />
         </View>
       ) : (
-        // Keyed on mode so switching tabs starts the flow fresh rather than
-        // carrying a half-entered code from one tab into the other.
-        <AuthMethods key={mode} mode={mode} hideFirstHeading cardIntro onFinished={onFinished} />
+        <AuthMethods mode="login" hideFirstHeading cardIntro onFinished={onFinished} />
       )}
 
       <TextLink
         align="center"
         variant="small"
-        onPress={() => setMode(mode === 'signup' ? 'login' : 'signup')}
+        onPress={() => setMode(mode === 'waitlist' ? 'login' : 'waitlist')}
       >
-        {mode === 'signup' ? 'Already have an account? Log in' : 'New to Dibbs? Create an account'}
+        {mode === 'waitlist' ? 'Already have an account? Log in' : 'No account yet? Join the waitlist'}
       </TextLink>
     </View>
   );
@@ -241,16 +232,16 @@ export default function WelcomeScreen() {
             <View style={styles.ctaRow}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Create account"
+                accessibilityLabel="Join the waitlist"
                 onPress={() => {
                   setWantsOffer(false);
-                  setMode('signup');
+                  setMode('waitlist');
                   scrollToRef(cardRef);
                 }}
                 style={({ pressed }) => [styles.cta, pressed ? { opacity: 0.85 } : null]}
               >
                 <Text variant="heading" weight="700" color="accentInk">
-                  Create account
+                  Join the waitlist
                 </Text>
               </Pressable>
               <Pressable
@@ -262,6 +253,14 @@ export default function WelcomeScreen() {
                 <Text variant="heading" weight="700" color="white">
                   Get a Dibbs offer
                 </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Browse what's for sale"
+                onPress={() => router.push('/browse')}
+                style={styles.navLink}
+              >
+                <Text variant="label" weight="700">Browse what’s for sale</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="link"
@@ -299,7 +298,7 @@ export default function WelcomeScreen() {
             <View style={styles.offerFoot}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Create an account to get a Dibbs offer"
+                accessibilityLabel="Join the waitlist to get a Dibbs offer"
                 onPress={startOffer}
                 style={({ pressed }) => [styles.offerCta, pressed ? { opacity: 0.85 } : null]}
               >
@@ -487,15 +486,6 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   cardWide: { width: '100%' },
-  tabs: {
-    flexDirection: 'row',
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.md,
-    padding: 4,
-    marginBottom: space.xs,
-  },
-  tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
-  tabActive: { backgroundColor: colors.surface, ...shadow },
   loading: { gap: space.md },
 
   plain: {

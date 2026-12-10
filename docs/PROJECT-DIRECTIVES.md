@@ -52,10 +52,22 @@ within the owner's current authorization; keep the remaining queue intact.
 
 - Dibbs is a University of Arizona campus marketplace: list an item, agree on
   price, book a specific campus meetup, and confirm the handoff.
-- Current committed direction: one website at `https://trydibbs.com`. The former
-  waitlist design becomes the Create account / Log in front door. New accounts
-  continue to profile setup and the feed; returning signed-in users see the feed.
+- Current committed direction: one website at `https://trydibbs.com`. Owner
+  decision 2026-11-09: the front door is a waitlist again. Signed-out visitors
+  leave only an email (`waitlist.join`, table `waitlist_signups`, count and CSV
+  on `/admin`); no account is made. "Log in" stays for existing members and the
+  team, and still creates an account for a new email (server rule unchanged).
+  Returning signed-in users see the feed.
   Public listing links remain accessible. Native browsing remains available.
+  Owner decisions 2026-12-09 (spec `docs/superpowers/specs/2026-12-09-url-map-design.md`):
+  signed-out web visitors, and so Google, may browse the marketplace read-only
+  (this narrows the waitlist decision above; `/` stays the waitlist front door,
+  and any action still asks for the waitlist email); every screen and option
+  gets its own address (the URL map: `/browse` and `/browse/<category>` are
+  indexable, the rest `noindex`); every listing gets a readable address,
+  `/listing/<slug>-<id>`, and `/listing/<id>` keeps working. Builder call the
+  owner did not object to: Community stays sign-in only, and listings and
+  profiles stay out of Google's index.
 - `www.trydibbs.com` and `app.trydibbs.com` redirect to the same path
   on the root domain (live). Do not create a second app experience on a subdomain.
 - Fixed asking prices and offers replace new auctions. A listing is live in the
@@ -65,8 +77,13 @@ within the owner's current authorization; keep the remaining queue intact.
   Community posts stay up until removed. Confirmed meetups survive listing expiry.
 - Bookings use exact 30-minute slots and campus-local display times (owner decided 2026-10-22 to move to 15-minute slots inside seller-chosen blocks; see `docs/OVERHAUL.md` "The pitch"). Preserve
   concurrency protection, price checks, report/block behavior and account privacy.
-- Tabs: Browse, Sell, Community, Profile. Meetups/messages remain accessible
-  through the inbox route and relevant item/meetup screens.
+- Tabs: Browse, Sell, Call Dibbs, Bounties, Community (owner decision,
+  2026-12-09; on `main` since `c8cea01`). Profile is no longer in the bar: the
+  account icon in each tab's top corner opens it. "Call Dibbs" is the renamed
+  "Get a Dibbs offer"; Bounties is the list of prices Dibbs pays, booked into
+  hours staff post (`docs/CONTRACT.md`, "Bounties"; plan in
+  `docs/backlog/bounties-plan.md`). Meetups/messages remain accessible through
+  the inbox route and relevant item/meetup screens.
 - Any email can sign in. Email leads sign-in while SMS is simulated; `auth.methods` controls the lead
   method and can choose phone when SMS is live. Do not restore unconditional
   phone-first copy from older docs. A verified email of any domain, a campus email, or the founder's Approved setting allows trading/posting (owner decision 2026-10-26);

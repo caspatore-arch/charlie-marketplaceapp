@@ -118,6 +118,12 @@ export function dashboardPage(): string {
     <div class="chart" id="chart"></div>
     <div class="axis muted small"><span id="first"></span><span id="peak"></span><span id="last"></span></div>
   </div>
+  <div class="card">
+    <h2>Waitlist</h2><div class="muted small">Emails left on trydibbs.com by visitors without an account</div>
+    <div class="hero" id="wl-total"></div>
+    <div class="muted small" id="wl-week"></div>
+    <a class="small" href="/admin/waitlist.csv">Download the emails (CSV)</a>
+  </div>
   <div class="grid cols">
     <div class="card"><h2>Who signed up</h2><div id="breakdown"></div></div>
     <div class="card"><h2>Newest accounts</h2><div id="recent"></div></div>
@@ -185,6 +191,11 @@ function render(s) {
   $('v-today').textContent = fmtN(v.today); $('v-week').textContent = fmtN(v.last7Days); $('v-month').textContent = fmtN(v.last30Days);
   chart('v-', v.daily);
 
+  if (s.waitlist) {
+    $('wl-total').textContent = fmtN(s.waitlist.total);
+    $('wl-week').textContent = fmtN(s.waitlist.last7Days) + ' in the last 7 days';
+  }
+
   $('breakdown').replaceChildren(...[
     ['Verified campus email', a.verifiedCampusEmail], ['Verified phone', a.verifiedPhone], ['Added a photo or bio', a.withProfile],
   ].map(([label, v]) => {
@@ -229,6 +240,7 @@ function render(s) {
     place('Accounts, listings, messages', st.database.provider, st.database.host),
     place('Photos', st.photos.provider, st.photos.location),
     place('Sign-in codes', st.signInEmail === 'live' ? 'Emailed via Resend' : 'Simulated, printed to the server log'),
+    place('Waitlist emails', 'Same database, waitlist_signups table', 'Download CSV', '/admin/waitlist.csv'),
     place('Old waitlist sign-ups', 'Netlify Forms (separate from accounts)', 'Open in Netlify', 'https://app.netlify.com/sites/518e5a16-46f6-4d9f-a48b-a162b0f3616b/forms'),
   );
   $('updated').textContent = 'Updated ' + new Date(s.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · refreshes every minute';

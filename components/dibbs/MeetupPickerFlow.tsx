@@ -7,6 +7,7 @@
  * Agreeing to meet is NOT agreeing to a final price; the confirm step says so.
  */
 import React, { useMemo, useState } from 'react';
+import { useUrlParam } from '@/hooks/useUrlParam';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
@@ -59,7 +60,9 @@ export function MeetupPickerFlow({
   onSubmit,
   onCancel,
 }: MeetupPickerFlowProps) {
-  const [step, setStep] = useState<'pick' | 'confirm'>('pick');
+  // `?step=confirm` is in the address; it needs a chosen time and place, so
+  // opening it cold shows `pick` (see the `ready` check below).
+  const [step, setStep] = useUrlParam('step', ['pick', 'confirm'] as const, 'pick');
   const [startsAt, setStartsAt] = useState<string | undefined>();
   const [spotId, setSpotId] = useState<string | undefined>();
   const [localError, setLocalError] = useState<ServerErrorLike | null>(null);
