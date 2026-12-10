@@ -176,6 +176,13 @@
       "when": 1796941830089,
       "tag": "0024_security_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796944949493,
+      "tag": "0025_handoff_code_attempts",
+      "breakpoints": true
     }
   ]
 }

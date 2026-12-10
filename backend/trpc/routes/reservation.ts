@@ -21,7 +21,7 @@
  */
 import { TRPCError } from '@trpc/server';
 import crypto from 'node:crypto';
-import { and, desc, eq, inArray, ne, or } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import type { Db } from '../../db/client';
@@ -63,6 +63,73 @@ import {
 import { campusVerifiedProcedure, protectedProcedure, publicProcedure, router } from '../trpc';
 
 const SLOT_TAKEN = 'That time was just booked. Pick another slot.';
+
+export const HANDOFF_MAX_ATTEMPTS = 5;
+export const HANDOFF_LOCK_MS = 15 * 60_000;
+
+function newHandoffCode(): string {
+  return String(crypto.randomInt(0, 10_000)).padStart(4, '0');
+}
+
+/**
+ * Checks the seller's handoff code. A try is reserved in one conditional
+ * UPDATE before comparing, so concurrent guesses can't share a count. The 5th
+ * wrong try gives the buyer a new code and pauses code entry for 15 minutes:
+ * an honest seller can still finish (with the new code), while a guesser gets
+ * 5 tries per 15 minutes against a code that keeps changing. A right code
+ * gives its try back.
+ */
+async function checkHandoffCode(db: Db, reservationId: string, code: string | undefined) {
+  const now = new Date();
+  const [reserved] = await db
+    .update(reservations)
+    .set({ handoffAttempts: sql`${reservations.handoffAttempts} + 1` })
+    .where(
+      and(
+        eq(reservations.id, reservationId),
+        lt(reservations.handoffAttempts, HANDOFF_MAX_ATTEMPTS),
+        or(isNull(reservations.handoffLockedUntil), lte(reservations.handoffLockedUntil, now)),
+      ),
+    )
+    .returning({ code: reservations.handoffCode, attempts: reservations.handoffAttempts });
+  if (!reserved) {
+    throw new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many wrong codes. The buyer has a new code now. Try again in a few minutes.',
+    });
+  }
+  const given = Buffer.from(code ?? '');
+  const expected = Buffer.from(reserved.code ?? '');
+  if (reserved.code && given.length === expected.length && crypto.timingSafeEqual(given, expected)) {
+    await db
+      .update(reservations)
+      .set({ handoffAttempts: sql`greatest(${reservations.handoffAttempts} - 1, 0)` })
+      .where(eq(reservations.id, reservationId));
+    return;
+  }
+  if (reserved.attempts >= HANDOFF_MAX_ATTEMPTS) {
+    await db
+      .update(reservations)
+      .set({ handoffCode: newHandoffCode(), handoffAttempts: 0, handoffLockedUntil: new Date(now.getTime() + HANDOFF_LOCK_MS) })
+      // Only a still-confirmed meetup: a cancel or reschedule that landed in
+      // between nulls the code, and must not get a new one written back.
+      .where(
+        and(
+          eq(reservations.id, reservationId),
+          eq(reservations.status, 'accepted'),
+          gte(reservations.handoffAttempts, HANDOFF_MAX_ATTEMPTS),
+        ),
+      );
+    throw new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message: "That code doesn't match, and that was the last try. The buyer has a new code now. Try again in 15 minutes.",
+    });
+  }
+  throw new TRPCError({
+    code: 'BAD_REQUEST',
+    message: "That code doesn't match. Ask the buyer to read it out again.",
+  });
+}
 
 /** Maps a unique-index violation inside an accept/book transaction to the right message. */
 function conflictFromUnique(err: unknown): TRPCError | null {
@@ -675,13 +742,15 @@ export const reservationRouter = router({
             startsAt: res.startsAt,
             excludeReservationId: res.id,
           });
-          const handoffCode = String(crypto.randomInt(0, 10_000)).padStart(4, '0');
+          const handoffCode = newHandoffCode();
 
           const [accepted] = await tx
             .update(reservations)
             .set({
               status: 'accepted',
               handoffCode,
+              handoffAttempts: 0,
+              handoffLockedUntil: null,
               buyerConfirmedAt: null,
               sellerConfirmedAt: null,
               updatedAt: now,
@@ -1033,7 +1102,7 @@ export const reservationRouter = router({
               proposedById: listing.sellerId,
               priceCents,
               offerId: held?.id ?? null,
-              handoffCode: String(crypto.randomInt(0, 10_000)).padStart(4, '0'),
+              handoffCode: newHandoffCode(),
               createdAt: now,
               updatedAt: now,
             })
@@ -1173,12 +1242,7 @@ export const reservationRouter = router({
       let method: 'code' | 'tap' = 'tap';
 
       if (isSeller) {
-        if (!input.code || input.code !== res.handoffCode) {
-          throw new TRPCError({
-            code: 'BAD_REQUEST',
-            message: "That code doesn't match. Ask the buyer to read it out again.",
-          });
-        }
+        await checkHandoffCode(ctx.db, res.id, input.code);
         method = 'code';
       }
 

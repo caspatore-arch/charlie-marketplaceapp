@@ -441,6 +441,10 @@ export const reservations = pgTable(
     offerId: uuid('offer_id'),
     /** 4 digits, generated on accept; only the buyer may read it. */
     handoffCode: text('handoff_code'),
+    /** The seller's wrong tries against the current handoff code; the 5th changes the code. */
+    handoffAttempts: integer('handoff_attempts').notNull().default(0),
+    /** After 5 wrong tries the code changes and code entry pauses until this time. */
+    handoffLockedUntil: ts('handoff_locked_until'),
     buyerConfirmedAt: ts('buyer_confirmed_at'),
     sellerConfirmedAt: ts('seller_confirmed_at'),
     cancelledById: uuid('cancelled_by_id').references(() => users.id),
