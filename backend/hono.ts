@@ -14,6 +14,7 @@ import {
   newPrivateKey,
   putPrivate,
   signedMediaPath,
+  sniffMatches,
   validatePrivateMedia,
   verifySignedMedia,
 } from './dibbs/media';
@@ -33,7 +34,6 @@ import {
   MAX_UPLOAD_BYTES,
   UploadError,
   USER_CONTENT_TYPES,
-  sanitizeFileName,
   storage,
 } from './storage';
 import { adminApp } from './admin/routes';
@@ -130,7 +130,8 @@ app.post('/api/stripe/webhook', async (c) => {
  *
  * With no Stripe account there is no way for a simulated payment to reach
  * `paid`, so this drives the same webhook handler with a synthesized event.
- * Guarded by DEV_LOGIN=1 AND PAYMENTS_MODE resolving to `simulated`.
+ * Guarded by DEV_LOGIN=1 AND PAYMENTS_MODE resolving to `simulated`, and
+ * always 404 in production (simulateHookAllowed).
  */
 app.post('/api/stripe/simulated-test-event', async (c) => {
   if (!simulateHookAllowed()) {
@@ -262,7 +263,13 @@ app.post('/api/uploads', async (c) => {
 
   try {
     const bytes = Buffer.from(await file.arrayBuffer());
-    const { url } = await storage.put(sanitizeFileName(file.name), bytes, contentType);
+    // The declared type is only the client's word (the app guesses it from the
+    // file name), so the leading bytes decide what this is and how it's stored.
+    const actualType = USER_CONTENT_TYPES.find((type) => sniffMatches(bytes, type));
+    if (!actualType) {
+      return c.json({ error: 'That file is not a JPEG, PNG, WebP or HEIC photo.' }, 415);
+    }
+    const { url } = await storage.put(file.name, bytes, actualType);
     return c.json({ url });
   } catch (err) {
     if (err instanceof UploadError) return c.json({ error: err.message }, err.status as 400);
@@ -276,6 +283,10 @@ app.get('/api/uploads/:name', async (c) => {
   return c.body(found.bytes as unknown as ArrayBuffer, 200, {
     'Content-Type': found.contentType,
     'Cache-Control': 'public, max-age=86400',
+    // Never let a browser second-guess the type, and if an SVG is opened
+    // directly it runs no script and loads nothing.
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
   });
 });
 

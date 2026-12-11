@@ -75,3 +75,5 @@ jobs:
         run: npm run test:admin-team
       - name: Visit sources
         run: npm run test:visit-sources
+      - name: Production guards and photo uploads
+        run: npm run test:launch-guards

@@ -18,6 +18,7 @@ import {
 import { enqueueListingPosted } from '../../sms/outbox';
 import { ListingDraftError, draftListingFromPhotos } from '../../ai/listing-draft';
 import { priceGuide } from '../../price-guide';
+import { isOwnUploadUrl } from '../../storage';
 import {
   AVAILABILITY_HORIZON_MS,
   LISTING_LIFETIME_MS,
@@ -95,6 +96,9 @@ const windowSchema = z
   .object({ startsAt: z.coerce.date(), endsAt: z.coerce.date() })
   .refine((w) => w.endsAt > w.startsAt, 'A pickup window has to end after it starts.');
 
+/** A listing photo has to be one this server stored (backend/storage.ts). */
+const photoUrlSchema = z.string().max(500).refine(isOwnUploadUrl, { message: 'Use photos uploaded through Dibbs.' });
+
 const listingFields = z.object({
   title: z.string().min(2).max(120),
   description: z.string().max(2000).optional(),
@@ -108,7 +112,7 @@ const listingFields = z.object({
   size: z.string().max(40).optional(),
   brand: z.string().max(60).optional(),
   isSellToday: z.boolean(),
-  photoUrls: z.array(z.string().min(1).max(500)).min(1).max(8),
+  photoUrls: z.array(photoUrlSchema).min(1).max(8),
   spotIds: z.array(z.uuid()).min(1),
   windows: z.array(windowSchema),
 });
@@ -693,7 +697,7 @@ export const listingRouter = router({
    * Capped per user because each live call costs money.
    */
   draftFromPhotos: campusVerifiedProcedure
-    .input(z.object({ photoUrls: z.array(z.string().min(1).max(500)).min(1).max(4) }))
+    .input(z.object({ photoUrls: z.array(photoUrlSchema).min(1).max(4) }))
     .mutation(async ({ ctx, input }) => {
       if (!takeDraftAllowance(ctx.user.id)) {
         throw new TRPCError({

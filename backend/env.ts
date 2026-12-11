@@ -51,8 +51,13 @@ export const env = {
   get port(): number {
     return Number(process.env.PORT ?? 3000);
   },
+  /**
+   * The "switch test user" shortcut (auth.devSignIn) and the simulated payment
+   * hooks. Never on in production, even if DEV_LOGIN=1 slips through: the
+   * server also refuses to start in that case (validateDevLoginEnv below).
+   */
   get devLogin(): boolean {
-    return process.env.DEV_LOGIN === '1';
+    return process.env.DEV_LOGIN === '1' && !this.isProduction;
   },
   /**
    * Platform fee. 0 while payments are off: Dibbs takes nothing and sellers
@@ -406,6 +411,21 @@ export const env = {
     return Number(process.env.DB_STATEMENT_TIMEOUT_MS ?? 10_000);
   },
 };
+
+/**
+ * DEV_LOGIN lets anyone sign in as any user. Refuse to start in production
+ * rather than quietly ignoring it, so a bad deploy config gets noticed.
+ */
+function validateDevLoginEnv(): void {
+  if (process.env.DEV_LOGIN === '1' && env.isProduction) {
+    throw new Error(
+      'DEV_LOGIN=1 is set while NODE_ENV=production. Dev sign-in lets anyone become any user, ' +
+        'so the server will not start. Unset DEV_LOGIN (or set it to 0).',
+    );
+  }
+}
+
+validateDevLoginEnv();
 
 /**
  * Validate the S3 env vars as a group. Call once at startup (backend/server.ts).

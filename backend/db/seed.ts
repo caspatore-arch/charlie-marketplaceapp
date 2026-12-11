@@ -93,6 +93,7 @@ async function writeDemoPhotos(): Promise<Record<string, string>> {
       `${art.slug}.svg`,
       Buffer.from(demoSvg(art), 'utf8'),
       'image/svg+xml',
+      { keepName: true },
     );
     urls[art.slug] = url;
   }
