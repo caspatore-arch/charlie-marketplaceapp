@@ -18,7 +18,7 @@ let CONV = 'none'; // first of Maya's conversations, looked up below
 
 const shots = [
   // [file, path, who]  who: null = signed out
-  ['01-welcome', '/welcome', null],
+  ['01-welcome', '/auth/sign-in', null],
   ['02-sign-in', '/auth/sign-in', null],
   ['03-email', '/auth/email', null],
   ['04-about', '/about', null],

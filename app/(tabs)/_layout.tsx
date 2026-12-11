@@ -10,34 +10,18 @@
  * tab's top corner (components/AccountButton) opens it and carries its badge.
  */
 import React from 'react';
-import { Platform, StyleSheet } from 'react-native';
-import { Redirect, Tabs, usePathname, useRouter } from 'expo-router';
+import { StyleSheet } from 'react-native';
+import { Tabs, useRouter } from 'expo-router';
 import { Search, PlusCircle, Users, Send, CircleDollarSign } from 'lucide-react-native';
 import { colors, radius, space } from '@/constants/theme';
-import { useAuth } from '@/hooks/useAuth';
 
 export default function TabsLayout() {
   const router = useRouter();
-  const pathname = usePathname();
-  const { status } = useAuth();
 
-  // On the website the front door is the waitlist page, so a signed-out
-  // visitor to trydibbs.com is sent there from the tabs that need an account
-  // (Sell, Community, Profile). Browse (/browse and /browse/<category>) and
-  // shared listing links (/listing/…, outside this tab group) stay public, and
-  // `/` forwards itself (see index.tsx). The native app keeps signed-out
-  // browsing.
-  //
-  // Match the gated tabs by name; never "everything that is not Browse".
-  // usePathname() is the address of the whole app, so while a screen outside
-  // the tabs (a listing, /saved) is open on top of them it is not a tab path at
-  // all. Swapping <Tabs> for a <Redirect> then unmounts Browse behind that
-  // screen, and the Redirect fires the moment Back returns to the tabs: the
-  // visitor lands on /welcome and the browser steps back a second time.
-  const isGatedTab = /^\/(sell|call-dibbs|bounties|community|profile)(\/|$)/.test(pathname);
-  if (Platform.OS === 'web' && status === 'signedOut' && isGatedTab) {
-    return <Redirect href="/welcome" />;
-  }
+  // No waitlist gate (owner, 2026-12-10): signed-out visitors on the website
+  // get the whole app, like the iPhone app. Each tab shows its own sign-in
+  // prompt where an account is needed, and the top-right corner of every tab
+  // has a Sign up / Log in button (components/AccountButton).
 
   return (
     <Tabs

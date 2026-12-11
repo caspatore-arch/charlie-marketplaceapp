@@ -63,9 +63,7 @@ export function useAuth(): AuthContextValue {
  * Returns a guard function screens call before a gated action (message seller,
  * request meetup, save, sell, etc). If signed out, it routes to sign-in with
  * `returnTo` set to the current path and returns false; otherwise returns true.
- * On the web the only signed-out door is the waitlist, so there it routes to
- * /welcome (which carries `returnTo` through its log-in) and no account can be
- * created past the waitlist. Native is unchanged.
+ * Sign-in also creates an account for a new email, on web and in the app.
  *
  * On the web, a caller that passes `'/'` (e.g. Like or Save on a Browse card)
  * means "bring me back to where I was": the return address becomes the current
@@ -84,9 +82,9 @@ export function useRequireAuth() {
       let target = returnTo;
       if (returnTo === '/' && typeof window !== 'undefined') {
         const here = `${window.location.pathname}${window.location.search}`;
-        if (window.location.pathname !== '/' && window.location.pathname !== '/welcome') target = here;
+        if (window.location.pathname !== '/') target = here;
       }
-      router.push({ pathname: '/welcome', params: { returnTo: target } });
+      router.push({ pathname: '/auth/sign-in', params: { returnTo: target } });
     } else {
       router.push({ pathname: '/auth/sign-in', params: { returnTo } });
     }

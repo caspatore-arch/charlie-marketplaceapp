@@ -52,8 +52,16 @@ within the owner's current authorization; keep the remaining queue intact.
 
 - Dibbs is a University of Arizona campus marketplace: list an item, agree on
   price, book a specific campus meetup, and confirm the handoff.
-- Current committed direction: one website at `https://trydibbs.com`. Owner
-  decision 2026-11-09: the front door is a waitlist again. Signed-out visitors
+- Current committed direction: one website at `https://trydibbs.com`.
+  **Owner decision 2026-12-10 (replaces the 2026-11-09 waitlist below): no
+  waitlist.** Signed-out visitors go straight into the app (`/` → `/browse`)
+  on the website as in the iPhone app, and every tab's top-right corner shows
+  a big "Sign up / Log in" button (`components/AccountButton`) that opens the
+  real sign-in, which creates an account for a new email. Gated actions open
+  the same sign-in. `/welcome` only forwards to sign-in for old links. The
+  `waitlist_signups` table, `waitlist.join` and the `/admin` count/CSV stay
+  for the emails already collected. Superseded history follows.
+  Owner decision 2026-11-09 (superseded): the front door is a waitlist again. Signed-out visitors
   leave only an email (`waitlist.join`, table `waitlist_signups`, count and CSV
   on `/admin`); no account is made. "Log in" stays for existing members and the
   team, and still creates an account for a new email (server rule unchanged).

@@ -33,8 +33,7 @@ import { SizeFilterSheet } from '@/components/browse/SizeFilterSheet';
 import { BrowseGridSkeleton } from '@/components/browse/BrowseGridSkeleton';
 import { SwipeDeck } from '@/components/browse/SwipeDeck';
 import { trpc } from '@/lib/trpc';
-import { TextLink } from '@/components/ui/TextLink';
-import { useAuth, useRequireAuth } from '@/hooks/useAuth';
+import { useRequireAuth } from '@/hooks/useAuth';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import browseMeta from '@/lib/browse-meta.json';
 import { browseHref, DEFAULT_BROWSE, listingPath, parseBrowse, type BrowseState } from '@/lib/urls';
@@ -99,7 +98,6 @@ export default function BrowseScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   const requireAuth = useRequireAuth();
-  const { status } = useAuth();
   const utils = trpc.useUtils();
 
   // Everything the feed depends on comes from the address.
@@ -555,15 +553,6 @@ export default function BrowseScreen() {
 
   return (
     <Screen padded={false} maxWidth={BROWSE_MAX_WIDTH}>
-      {/* Signed-out web visitors can look around; anything else needs the waitlist. */}
-      {Platform.OS === 'web' && status === 'signedOut' ? (
-        <View style={styles.guestBar}>
-          <Text variant="small" color="inkMuted" style={styles.guestText}>
-            Dibbs is opening at UArizona soon. Leave your email and we’ll tell you when you can buy and sell.
-          </Text>
-          <TextLink href="/welcome" variant="small">Join the waitlist</TextLink>
-        </View>
-      ) : null}
       {controlsBlock}
       {body}
       <PriceFilterSheet
@@ -586,15 +575,6 @@ export default function BrowseScreen() {
 
 const styles = StyleSheet.create({
   bodyPad: { flex: 1 },
-  guestBar: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: space.md,
-    paddingHorizontal: space.lg,
-    backgroundColor: colors.accentSoft,
-  },
-  guestText: { flexShrink: 1, flexBasis: 260, paddingVertical: space.sm },
   padHorizontal: { paddingHorizontal: space.lg },
   brandRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm },
   header: { paddingTop: space.xs, paddingBottom: space.sm, paddingHorizontal: space.lg },

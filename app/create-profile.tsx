@@ -1,12 +1,12 @@
 /**
- * Profile setup, shown once right after someone creates an account on the
- * front door (/welcome). Photo, name and a short bio — all saved through
+ * Profile setup, shown once right after someone creates an account (sign-in
+ * with a new email). Photo, name and a short bio — all saved through
  * `user.updateMe`, the same call Settings uses, so anything set here can be
  * changed there later.
  *
  * Nothing here is required beyond the name the account already has: "Skip for
- * now" goes straight into the app. Signed-out visitors are sent back to the
- * front door, since there is no account to set up.
+ * now" goes straight into the app. Signed-out visitors are sent to sign-in,
+ * since there is no account to set up.
  */
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -65,7 +65,7 @@ export default function CreateProfileScreen() {
     onError: (e) => setError(e.message),
   });
 
-  if (status === 'signedOut') return <Redirect href="/welcome" />;
+  if (status === 'signedOut') return <Redirect href="/auth/sign-in" />;
 
   async function pickPhoto() {
     setError(undefined);

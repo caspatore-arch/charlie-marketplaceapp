@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Logo } from '@/components/ui/Logo';
@@ -33,15 +33,8 @@ export function InfoPage({
   current?: 'about' | 'why';
 }) {
   const router = useRouter();
-  // The website's front door is the waitlist (owner, 2026-11-09), so the web
-  // button says so. The app has no waitlist: it goes to the real sign-in,
-  // which creates an account for a new email.
-  const isWeb = Platform.OS === 'web';
-  const cta = isWeb ? (
-    <Button title="Join the waitlist" size="lg" onPress={() => router.push('/welcome')} />
-  ) : (
-    <Button title="Create account" size="lg" onPress={() => router.push('/auth/sign-in')} />
-  );
+  // Sign-in creates an account for a new email (no waitlist since 2026-12-10).
+  const cta = <Button title="Sign up free" size="lg" onPress={() => router.push('/auth/sign-in')} />;
   return (
     <Screen scroll>
       <Stack.Screen options={{ title }} />
@@ -68,7 +61,7 @@ export function InfoPage({
         <View>
           {current !== 'about' ? <TextLink href="/about">What is Dibbs?</TextLink> : null}
           {current !== 'why' ? <TextLink href="/why-dibbs">Why use Dibbs?</TextLink> : null}
-          <TextLink href={isWeb ? '/welcome' : '/auth/sign-in'}>Already have an account? Log in</TextLink>
+          <TextLink href="/auth/sign-in">Already have an account? Log in</TextLink>
         </View>
       </View>
     </Screen>
