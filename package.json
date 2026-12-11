@@ -76,6 +76,7 @@
     "test:app-review": "tsx scripts/app-review-check.ts",
     "test:auth-hardening": "tsx scripts/auth-hardening-check.ts",
     "test:handoff-code": "tsx scripts/handoff-code-check.ts",
+    "test:launch-guards": "tsx scripts/launch-guards-check.ts",
     "test:urls": "tsx scripts/test-urls.ts",
     "test:admin-team": "tsx scripts/admin-team-check.ts",
     "test:archive": "tsx scripts/archive-check.ts",

@@ -424,7 +424,7 @@ export default function ListingDetailScreen() {
     <Screen padded={false}>
       <Stack.Screen options={{ title: listing.title }} />
       <ScrollView ref={scrollRef} style={styles.flex} showsVerticalScrollIndicator={false}>
-        <PhotoGallery photos={listing.photos} />
+        <PhotoGallery photos={listing.photos} title={listing.title} />
 
         <View style={styles.content}>
           <StatusBanner status={listing.status} buyerView={!isSeller} />

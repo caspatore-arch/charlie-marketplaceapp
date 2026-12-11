@@ -118,7 +118,7 @@ matter in production. Set them in the Render dashboard, never in a committed fil
 | `NODE_ENV` | `production` in production. Turns on the `ALLOWED_ORIGINS` allowlist. | No |
 | `ALLOWED_ORIGINS` | Comma-separated browser origins allowed to call the API (CORS). Must include `https://trydibbs.com`. If the website loads but nothing works, check this first. Only enforced when `NODE_ENV=production`. | No |
 | `PORT` | Set by the host; leave it alone. | No |
-| `DEV_LOGIN` | The "switch test user" shortcut. **Must be unset or `0` in production**; it lets anyone become any demo user. | No, but must be off |
+| `DEV_LOGIN` | The "switch test user" shortcut. **Must be unset or `0` in production**; it lets anyone become any demo user. The server refuses to start if it is `1` while `NODE_ENV=production`. | No, but must be off |
 | `ALLOWED_EMAIL_DOMAINS` | Campus email domains that count as campus-verified (e.g. `arizona.edu`). Any email can sign in; only a verified campus email unlocks selling, offering, booking and posting (unless the founder sets that user to Approved). | No |
 | `MODERATOR_USER_IDS` | User id(s) who can review reports. | No |
 | `ADMIN_PASSWORD` | Enables `/admin`. Needs 16+ characters; shorter means `/admin` is off. | **Yes** |

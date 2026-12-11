@@ -1,6 +1,6 @@
 /**
  * Horizontal paging photo gallery with dot indicators. Usage:
- * <PhotoGallery photos={listingDetail.photos} />
+ * <PhotoGallery photos={listingDetail.photos} title={listingDetail.title} />
  */
 import React, { useRef, useState } from 'react';
 import {
@@ -24,6 +24,8 @@ export interface GalleryPhoto {
 
 export interface PhotoGalleryProps {
   photos: GalleryPhoto[];
+  /** What the photos show, for screen readers. */
+  title?: string;
   aspectRatio?: number;
 }
 
@@ -39,7 +41,7 @@ const MAX_PHOTO_HEIGHT = 560;
 /** …and never more than this share of the viewport, on short windows. */
 const MAX_VIEWPORT_SHARE = 0.6;
 
-export function PhotoGallery({ photos, aspectRatio = 4 / 5 }: PhotoGalleryProps) {
+export function PhotoGallery({ photos, title, aspectRatio = 4 / 5 }: PhotoGalleryProps) {
   const list = useRef<FlatList<GalleryPhoto>>(null);
   const [index, setIndex] = useState(0);
 
@@ -108,10 +110,12 @@ export function PhotoGallery({ photos, aspectRatio = 4 / 5 }: PhotoGalleryProps)
           index: i,
         })}
         style={{ width: pageWidth, alignSelf: 'center' }}
-        renderItem={({ item }) => (
+        renderItem={({ item, index: i }) => (
           <View style={{ width: pageWidth, height }}>
             <Image
-              accessibilityLabel="Listing photo"
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={`${title ? `Photo of ${title}` : 'Listing photo'}, ${i + 1} of ${photos.length}`}
               source={{ uri: resolveMediaUrl(item.url) }}
               style={styles.photo}
               // `contain`, not `cover`. This is the screen where someone

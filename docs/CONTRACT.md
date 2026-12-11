@@ -89,7 +89,7 @@ auth.requestCode      pub  { email }                → { ok: true, simulated, r
 auth.methods          pub  –                        → { primary: 'email' | 'phone', phone: { available, simulated }, email: { available, simulated } }   (which sign-in methods deliver codes now. `primary` is 'phone' only when SMS is live; otherwise 'email'. Clients lead with `primary` and offer the other as secondary.)
 auth.verifyCode       pub  { email, code, displayName? } → { token, user }   (user includes `campus`, same shape as auth.me)
                       Guessing (security audit 2026-12-09): every try against an emailed code counts against each live code for that address, counted in one conditional UPDATE before the comparison; a code's 5th wrong try burns it (`email_codes.attempts`). Phone codes count tries the same atomic way. The API refuses batched tRPC requests (`allowBatching: false`), and the auth limiters match `/api/trpc/auth.<name>*`. `npm run test:auth-hardening`.
-auth.devSignIn        pub  { userId }               → { token, user }   (only if DEV_LOGIN=1; user includes `campus`)
+auth.devSignIn        pub  { userId }               → { token, user }   (only if DEV_LOGIN=1 outside production; user includes `campus`)
                       App Review sign-in: when APP_REVIEW_EMAIL and APP_REVIEW_CODE (six digits) are both set, that one address signs in through requestCode/verifyCode with the fixed code. No code is stored or emailed for it, emailed codes are not accepted for it, it never becomes campus-verified (its inbox is unproven), it is refused (FORBIDDEN) if listed as staff or a moderator, and five wrong codes lock it for an hour (TOO_MANY_REQUESTS). `backend/auth/app-review.ts`, `npm run test:app-review`.
 auth.me               P    –                        → User (with campus, canPost, postingStatus)
 auth.signOut          P    –                        → { ok }
@@ -105,7 +105,7 @@ listing.feed          pub  { campusId, q?, category?, minCents?, maxCents?, size
 listing.byId          pub  { id }                   → ListingDetail = listing + photos[] + seller + spots[] + availabilityWindows[] + activeReservationId? + viewerRole ('seller'|'buyer'|'guest') + isSaved
 listing.bySeller      pub  { sellerId, includeSold? } → ListingCard[]
 listing.mine          P    –                        → ListingCard[] (all statuses)
-listing.create        C    { title, description?, category, condition, priceCents, saleType?, startPriceCents?, buyoutPriceCents?, size?, brand?, isSellToday, photoUrls: string[] (1–8), spotIds: string[] (1+), windows: {startsAt,endsAt}[] (**1–8**, each inside now → now+24h and ≥ 15 min) } → ListingDetail
+listing.create        C    { title, description?, category, condition, priceCents, saleType?, startPriceCents?, buyoutPriceCents?, size?, brand?, isSellToday, photoUrls: string[] (1–8, each a URL returned by POST /api/uploads; also on update and draftFromPhotos), spotIds: string[] (1+), windows: {startsAt,endsAt}[] (**1–8**, each inside now → now+24h and ≥ 15 min) } → ListingDetail
       priceCents >= 100. saleType 'auction' is REFUSED (BAD_REQUEST "Auctions have been replaced by an asking price plus offers…"); omit saleType. startPriceCents/buyoutPriceCents are ignored.
       expiresAt = now + 24h for every listing. Enqueues the seller's "listing posted" SMS (see "Transactional SMS").
 listing.update        P    { id, ...same fields optional }             → ListingDetail
