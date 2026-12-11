@@ -1,19 +1,24 @@
 /**
  * Non-blocking banner shown under the safe-area top when the app can't
- * reach the backend. Mount once near the root (see app/_layout.tsx) — it
- * renders nothing while online or still checking, so it never covers the
- * tab bar or blocks taps.
+ * reach the backend, or is waiting for a sleeping one to wake up. Mount once
+ * near the root (see app/_layout.tsx) — otherwise it renders nothing, so it
+ * never covers the tab bar or blocks taps.
  *
  * Usage: <ConnectionBanner />
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, RotateCw } from 'lucide-react-native';
+import { useIsFetching, useIsMutating, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, Hourglass, RotateCw } from 'lucide-react-native';
 import { Text } from './Text';
 import { colors, radius, space, minTouchHeight } from '@/constants/theme';
 import { useConnection } from '@/hooks/useConnection';
+
+const SLOW_REQUEST_MS = 5_000;
+/** A real wake-up is over by now. Past it, show the offline card and its Retry. */
+const WAKE_LIMIT_MS = 60_000;
+const WAKING_MESSAGE = 'Waking up the server. This can take up to a minute.';
 
 export function ConnectionBanner() {
   const { status, apiBaseUrl, retry } = useConnection();
@@ -51,6 +56,47 @@ export function ConnectionBanner() {
       useNativeDriver: true,
     }).start();
   }, [visible, reduceMotion, opacity]);
+
+  // The hosted API sleeps when idle, so the first request after a quiet spell
+  // can take most of a minute. The health check gives up after 5s and reports
+  // "offline" long before that, so while a request is still waiting say what is
+  // really happening. Only for a hosted (https) API: a Mac on the LAN doesn't
+  // sleep this way, and there the offline hints are what help.
+  const inFlight = useIsFetching() + useIsMutating();
+  const waiting = inFlight > 0 && status !== 'online' && apiBaseUrl.startsWith('https://');
+  const [waking, setWaking] = useState(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const show = setTimeout(() => setWaking(true), SLOW_REQUEST_MS);
+    // Retries and polling can keep something in flight forever.
+    const giveUp = setTimeout(() => setWaking(false), WAKE_LIMIT_MS);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(giveUp);
+      setWaking(false);
+    };
+  }, [waiting]);
+
+  if (waking) {
+    return (
+      <View style={[styles.wrap, { top: insets.top }]} pointerEvents="box-none">
+        <View
+          style={styles.card}
+          accessible
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={WAKING_MESSAGE}
+        >
+          <View style={styles.headerRow}>
+            <Hourglass size={16} color={colors.warning} />
+            <Text variant="label" color="warning" style={styles.title}>
+              {WAKING_MESSAGE}
+            </Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   if (!visible) return null;
 

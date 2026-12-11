@@ -12,6 +12,7 @@ import superjson from 'superjson';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import type { AppRouter } from '@/backend/trpc/app-router';
+import { fetchWithTimeout, RequestTimeoutError } from './fetch-with-timeout';
 
 export const trpc = createTRPCReact<AppRouter>();
 
@@ -23,22 +24,29 @@ export const apiBaseUrl: string =
 
 const trpcUrl = `${apiBaseUrl}/api/trpc`;
 
+/** Long enough for a sleeping host to wake up; without it a hung request never settles. */
+const REQUEST_TIMEOUT_MS = 45_000;
+
 /**
  * Wraps global fetch so a network-level failure (phone can't reach the Mac —
  * wrong LAN IP, different Wi-Fi, backend not running) surfaces a human
  * message instead of a raw `TypeError: Network request failed`/`Failed to
  * fetch`. Only fetch *rejecting* hits this path; a real tRPC error response
  * (4xx/5xx with a JSON-RPC error body) still resolves normally and is left
- * untouched so real tRPC errors reach the caller as-is.
+ * untouched so real tRPC errors reach the caller as-is. Every request is also
+ * bounded by REQUEST_TIMEOUT_MS. (Photo uploads don't come through here: a big
+ * file on a slow connection can legitimately take longer.)
  */
 async function fetchWithFriendlyNetworkErrors(
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<Response> {
   try {
-    return await fetch(input, init);
+    return await fetchWithTimeout(input, init, REQUEST_TIMEOUT_MS);
   } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    if (err instanceof RequestTimeoutError) throw err;
+    // Matched by name: React Native has no DOMException to test against.
+    if ((err as { name?: string } | null)?.name === 'AbortError') throw err;
     throw new Error(
       "Can't reach the server — check the connection banner at the top of the screen.",
     );

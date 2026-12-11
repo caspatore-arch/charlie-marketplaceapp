@@ -64,22 +64,26 @@ export function PriceFilterSheet({ visible, onClose, minCents, maxCents, onApply
   return (
     <Sheet visible={visible} onClose={onClose} title="Price range">
       <View style={styles.row}>
-        <Input
-          label="Min"
-          value={minText}
-          onChangeText={setMinText}
-          keyboardType="number-pad"
-          placeholder="$0"
-          style={styles.input}
-        />
-        <Input
-          label="Max"
-          value={maxText}
-          onChangeText={setMaxText}
-          keyboardType="number-pad"
-          placeholder="Any"
-          style={styles.input}
-        />
+        {/* Input's own wrapper is width: 100%, so each one needs a flex
+            wrapper here or the second field is pushed off-screen. */}
+        <View style={styles.field}>
+          <Input
+            label="Min"
+            value={minText}
+            onChangeText={setMinText}
+            keyboardType="number-pad"
+            placeholder="$0"
+          />
+        </View>
+        <View style={styles.field}>
+          <Input
+            label="Max"
+            value={maxText}
+            onChangeText={setMaxText}
+            keyboardType="number-pad"
+            placeholder="Any"
+          />
+        </View>
       </View>
       {error ? (
         <Text variant="caption" color="danger" style={styles.error}>
@@ -96,7 +100,7 @@ export function PriceFilterSheet({ visible, onClose, minCents, maxCents, onApply
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.md },
-  input: { flex: 1 },
+  field: { flex: 1, minWidth: 0 },
   error: { marginTop: space.sm },
   actions: { flexDirection: 'row', gap: space.md, marginTop: space.lg },
   actionBtn: { flex: 1 },

@@ -22,7 +22,7 @@ Import from the barrel: `import { Button, Text, Card } from '@/components/ui';`
 ## Feature components (`components/`)
 
 - `ListingCard` — `<ListingCard listing={item} onPress={() => router.push(\`/listing/${item.id}\`)} />` — 2-col grid card (photo, price, title, condition/size, seller, Today/Demo badges).
-- `PhotoGallery` — `<PhotoGallery photos={listingDetail.photos} />` — horizontal paging gallery with dots.
+- `PhotoGallery` — `<PhotoGallery photos={listingDetail.photos} title={listingDetail.title} />` — horizontal paging gallery with dots.
 - `SellerRow` — `<SellerRow seller={listingDetail.seller} onPress={() => router.push(\`/user/${seller.id}\`)} />`
 - `SpotPicker` — `<SpotPicker spots={spots} selectedId={spotId} onSelect={setSpotId} />` (pass `selectedIds`/`onToggle` for multi-select in Sell).
 - `TimeSlotPicker` — `<TimeSlotPicker windows={windows} selectedIso={startsAt} onSelect={setStartsAt} timeZone={campus.timezone} />` — day tabs + 30-min slot chips.
