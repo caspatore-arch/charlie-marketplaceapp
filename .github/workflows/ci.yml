@@ -49,10 +49,14 @@ jobs:
         run: npm run test:engagement
       - name: Comments
         run: npm run test:comments
+      - name: Report alerts
+        run: npm run test:moderation
       - name: Saved items
         run: npm run test:save
       - name: Meetup locations
         run: npm run test:geo
+      - name: Address lookup stays under one request a second
+        run: npm run test:geo-throttle
       - name: Retention
         run: npm run test:retention
       - name: Rate limits
