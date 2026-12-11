@@ -219,6 +219,9 @@ app.use(
   '/api/trpc/reservation.confirmHandoff*',
   rateLimit('reservation.confirmHandoff', 10, 60_000, callerKey),
 );
+// Filing a report emails the moderators, so each person gets a few an hour.
+app.use('/api/trpc/user.report*', rateLimit('report', 10, 60 * 60_000, callerKey));
+app.use('/api/trpc/community.report*', rateLimit('report', 10, 60 * 60_000, callerKey));
 app.use(
   '/api/trpc/reservation.checkAddress*',
   rateLimit('reservation.checkAddress', env.rateLimitCheckAddressPerMinute, 60_000),

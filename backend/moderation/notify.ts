@@ -33,10 +33,29 @@ async function alertRecipients(db: Db): Promise<string[]> {
   return [...addresses];
 }
 
+/**
+ * At most this many reports are emailed per hour, site-wide, so a flood cannot
+ * use up the email quota that sign-in codes share. Reports past it are still
+ * saved and show in the queue. In memory, like backend/ratelimit.ts.
+ */
+const MAX_ALERTS_PER_HOUR = 10;
+let windowEndsAt = 0;
+let alertsThisWindow = 0;
+
+function takeAlertSlot(now = Date.now()): boolean {
+  if (now >= windowEndsAt) {
+    windowEndsAt = now + 60 * 60_000;
+    alertsThisWindow = 0;
+  }
+  alertsThisWindow += 1;
+  return alertsThisWindow <= MAX_ALERTS_PER_HOUR;
+}
+
 export async function alertModeratorsOfReport(db: Db, input: { target: ReportTarget; reason: string }): Promise<void> {
   try {
     const recipients = await alertRecipients(db);
     if (recipients.length === 0) return; // No moderator configured — the report is still saved.
+    if (!takeAlertSlot()) return;
     await Promise.all(
       recipients.map((to) => emailProvider().send(reportAlertEmail(to, input.target, input.reason))),
     );

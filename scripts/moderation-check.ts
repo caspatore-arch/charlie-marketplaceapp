@@ -193,6 +193,40 @@ async function main() {
   await new Promise((r) => setTimeout(r, 10));
   check('the report mutation still succeeds when the email provider throws', underFailure.ok === true);
 
+  /* ------------------------------------------------------------------ floods */
+
+  // Ten alerts an hour at most. Earlier checks used some, so this overshoots.
+  provider.sent.length = 0;
+  const beforeFlood = (await db.select().from(reports)).length;
+  for (let i = 0; i < 15; i++) await reporter.user.report({ targetUserId: TARGET, reason: 'other' });
+  await new Promise((r) => setTimeout(r, 100));
+  check('a flood of reports stops emailing at the hourly ceiling', provider.sent.length < 10, `sent ${provider.sent.length}`);
+  const afterFlood = (await db.select().from(reports)).length;
+  check('every report in the flood is still saved', afterFlood === beforeFlood + 15);
+
+  // The HTTP limit runs before sign-in is checked, so signed-out calls count too.
+  const { default: app } = await import('../backend/hono');
+  const post11 = async (procedure: string) => {
+    const codes: number[] = [];
+    for (let i = 0; i < 11; i++) {
+      const res = await app.request(`/api/trpc/${procedure}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': `203.0.113.${procedure.length}` },
+        body: '{}',
+      });
+      codes.push(res.status);
+    }
+    return codes;
+  };
+  for (const procedure of ['user.report', 'community.report']) {
+    const codes = await post11(procedure);
+    check(
+      `${procedure} allows 10 calls an hour, then answers 429`,
+      codes.slice(0, 10).every((s) => s !== 429) && codes[10] === 429,
+      codes.join(','),
+    );
+  }
+
   /* -------------------------------------------------------- queue access unchanged */
 
   await rejects('a non-moderator still cannot read the report queue', () => target.moderation.reports({}), 'FORBIDDEN');
