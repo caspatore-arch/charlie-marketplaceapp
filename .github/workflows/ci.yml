@@ -49,6 +49,8 @@ jobs:
         run: npm run test:engagement
       - name: Comments
         run: npm run test:comments
+      - name: Report alerts
+        run: npm run test:moderation
       - name: Saved items
         run: npm run test:save
       - name: Meetup locations
